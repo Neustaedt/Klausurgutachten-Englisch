@@ -123,7 +123,7 @@
 
   <div class="card">
     <h2>Gestellte Aufgaben</h2>
-    <p class="hint">Nur ausgew&auml;hlte Aufgaben werden bewertet und im Gutachten ausgegeben. Die Gewichtung passt sich automatisch an.</p>
+    <p class="hint">Nur ausgew&auml;hlte Aufgaben werden bewertet und im Gutachten ausgegeben. Gewichtung und Nummerierung passen sich automatisch an: Ohne Analysis wird aus Aufgabe&nbsp;3 die Aufgabe&nbsp;2.</p>
     <div id="task-toggles" class="grid g2"></div>
   </div>
 
@@ -334,7 +334,7 @@ const BANDS = [[10,9],[8,7],[6,5],[4,3],[2,1],[0]];
 const BANDLABEL = ["10\u20139","8\u20137","6\u20135","4\u20133","2\u20131","0"];
 
 const KRITERIEN = [
- {id:"outline", block:"inhalt", optional:true, titel:"Aufgabe 1 \u2013 Outline",
+ {id:"outline", block:"inhalt", optional:true, gruppe:"outline", sache:"Outline",
   aspekte:["Inhaltliche Erfassung","Struktur"],
   t:[
    ["Alle zentralen Aspekte des Ausgangstextes sind korrekt und aufgabenbezogen wiedergegeben.",
@@ -350,7 +350,7 @@ const KRITERIEN = [
    ["Die Aufgabenstellung ist nicht erf\u00fcllt.",
     "Es liegt kein strukturierter Text vor."]]},
 
- {id:"analysis", block:"inhalt", optional:true, titel:"Aufgabe 2 \u2013 Analysis",
+ {id:"analysis", block:"inhalt", optional:true, gruppe:"analysis", sache:"Analysis",
   aspekte:["Deutung und Gestaltungsmittel","Textbezug und Zitate","Aufbau"],
   t:[
    ["Die Aufgabe ist umfassend und korrekt erf\u00fcllt; relevante Gestaltungsmittel werden sicher erkannt und durchg\u00e4ngig funktional auf ihre Wirkung hin gedeutet. Die Darstellung bleibt durchg\u00e4ngig analytisch.",
@@ -372,7 +372,7 @@ const KRITERIEN = [
     "Der Textbezug fehlt bzw. ist falsch; Belege fehlen.",
     "Der Text ist unstrukturiert, redundant und inkoh\u00e4rent."]]},
 
- {id:"comment", block:"inhalt", optional:true, titel:"Aufgabe 3a \u2013 Comment",
+ {id:"comment", block:"inhalt", optional:true, gruppe:"wahl", sache:"Comment",
   aspekte:["Position und Argumentation","Aufbau"],
   t:[
    ["Die Position ist klar bezogen und schl\u00fcssig begr\u00fcndet; Pro- und Contra-Aspekte werden reflektiert.",
@@ -388,7 +388,7 @@ const KRITERIEN = [
    ["Die Aufgabenstellung ist nicht erf\u00fcllt.",
     "Es liegt kein strukturierter Text vor."]]},
 
- {id:"blog", block:"inhalt", optional:true, titel:"Aufgabe 3b \u2013 Blog Post",
+ {id:"blog", block:"inhalt", optional:true, gruppe:"wahl", sache:"Blog Post",
   aspekte:["Perspektive und Inhalt","Aufbau und Adressatenbezug"],
   t:[
    ["Die pers\u00f6nliche Perspektive ist klar erkennbar; die Vorteile werden differenziert dargestellt.",
@@ -479,6 +479,21 @@ const TRASH = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+
 const aktiveKrit = block => KRITERIEN.filter(k=>k.block===block && (!k.optional || state.aktiv[k.id]));
 const name = s => (s.vorname+" "+s.nachname).trim() || "Ohne Namen";
 
+/* Aufgabennummern richten sich nach den tatsaechlich gestellten Aufgaben.
+   Comment und Blog Post teilen sich eine Nummer und bekommen a/b nur,
+   wenn beide gestellt sind. */
+function titelVon(k){
+  if(k.block!=="inhalt") return k.titel;
+  const aktive = aktiveKrit("inhalt");
+  const gruppen = [];
+  aktive.forEach(x=>{ if(gruppen.indexOf(x.gruppe)<0) gruppen.push(x.gruppe); });
+  const nr = gruppen.indexOf(k.gruppe)+1;
+  if(nr===0) return k.sache;
+  const inGruppe = aktive.filter(x=>x.gruppe===k.gruppe);
+  const suffix = inGruppe.length>1 ? ["a","b","c"][inGruppe.indexOf(k)] || "" : "";
+  return "Aufgabe "+nr+suffix+" \u2013 "+k.sache;
+}
+
 /* Notenschutz LRS nimmt allein Lexik und Orthografie aus der Wertung */
 const LRS_AUS = "lexik";
 const gewertet = (s,k) => !(s.lrs && k.id===LRS_AUS);
@@ -526,7 +541,7 @@ function rechne(s){
     let wSum=0, gew=0, pkt=0;
     for(const k of ks){
       const e = eintrag(s,k);
-      if(e.pts===null){ r.fehlt.push(k.titel); continue; }
+      if(e.pts===null){ r.fehlt.push(titelVon(k)); continue; }
       const w = gewicht(k);
       wSum += w; gew += w*(e.pts/10); pkt += e.pts;
     }
@@ -596,14 +611,14 @@ function malEinstellungen(){
     const l=document.createElement("label"); l.className="chk";
     const i=document.createElement("input"); i.type="checkbox"; i.checked=!!state.aktiv[k.id];
     i.addEventListener("change",()=>{ state.aktiv[k.id]=i.checked; balanciere(); save(); malEinstellungen(); });
-    l.append(i, document.createTextNode(k.titel)); tt.appendChild(l);
+    l.append(i, document.createTextNode(k.sache)); tt.appendChild(l);
   });
 
   for(const block of ["inhalt","sprache"]){
     const box=$("w-list-"+block); box.innerHTML="";
     aktiveKrit(block).forEach(k=>{
       const l=document.createElement("label"); l.className="f";
-      l.append(document.createTextNode(k.titel+" (%)"));
+      l.append(document.createTextNode(titelVon(k)+" (%)"));
       const i=document.createElement("input"); i.type="number"; i.min="0"; i.max="100"; i.step="0.5";
       i.value=gewicht(k);
       i.addEventListener("input",()=>{ state.kritW[k.id]=Number(i.value)||0; save(); malSummen(); });
@@ -760,7 +775,7 @@ function kritKarte(s,k){
   const neuZeichnen = ()=>{ const y=window.scrollY; malBewertung(); window.scrollTo(0,y); };
 
   const head=document.createElement("header");
-  const h3=document.createElement("h3"); h3.textContent=k.titel;
+  const h3=document.createElement("h3"); h3.textContent=titelVon(k);
   const meta=document.createElement("div"); meta.className="meta";
   if(aus){
     const t=document.createElement("span"); t.className="tag";
@@ -877,7 +892,7 @@ function docFor(s){
     html += "<h3>"+(block==="inhalt"?"Inhalt und Textaufbau":"Sprache")+"</h3>";
     ks.forEach(k=>{
       const e=eintrag(s,k); if(e.pts===null) return;
-      html += "<h4>"+esc(k.titel)+(state.zeigePunkte?' <span class="pkt">\u2013 '+e.pts+" von 10 Punkten</span>":"")+"</h4>";
+      html += "<h4>"+esc(titelVon(k))+(state.zeigePunkte?' <span class="pkt">\u2013 '+e.pts+" von 10 Punkten</span>":"")+"</h4>";
       const saetze = e.texte.map((b,i)=> b===null ? null : k.t[b][i]).filter(Boolean);
       if(saetze.length) html += "<p>"+esc(saetze.join(" "))+"</p>";
       if(e.bem && e.bem.trim()) html += '<p class="anm">'+esc(e.bem.trim())+"</p>";
