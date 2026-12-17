@@ -301,13 +301,17 @@
       <button class="btn ghost" id="btn-copy">In die Zwischenablage kopieren</button>
       <span id="save-msg" style="font-size:13px;color:var(--muted)"></span>
     </div>
-    <label class="f">Sicherung einlesen &ndash; Datei w&auml;hlen oder Text einf&uuml;gen
-      <input type="file" id="file-import" accept=".json,application/json"></label>
-    <textarea id="import-text" placeholder="Hier den Inhalt einer Sicherung einf&uuml;gen&hellip;" style="width:100%;min-height:90px;margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 11px;resize:vertical;font-size:13px"></textarea>
-    <div class="row" style="margin-top:10px">
-      <button class="btn ghost" id="btn-import">Eingef&uuml;gte Sicherung laden</button>
-      <span id="import-msg" style="font-size:13px;color:var(--muted)"></span>
-    </div>
+    <label class="f" style="margin-top:6px"><b style="color:var(--ink);font-size:14px">Sicherung laden</b>
+      Datei ausw&auml;hlen &ndash; sie wird sofort eingelesen, ein weiterer Klick ist nicht n&ouml;tig.
+      <input type="file" id="file-import" accept=".json,application/json,text/plain"></label>
+    <p id="import-msg" style="font-size:13.5px;color:var(--muted);margin:10px 0 0;min-height:1.4em"></p>
+    <details style="margin-top:16px">
+      <summary style="cursor:pointer;font-size:13px;color:var(--muted)">Falls die Dateiauswahl nicht funktioniert: Inhalt einf&uuml;gen</summary>
+      <textarea id="import-text" placeholder="Inhalt einer Sicherungsdatei hier einf&uuml;gen&hellip;" style="width:100%;min-height:90px;margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 11px;resize:vertical;font-size:13px"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost" id="btn-import">Eingef&uuml;gten Text laden</button>
+      </div>
+    </details>
   </div>
   <div class="card">
     <h2>Datenschutz</h2>
@@ -528,13 +532,15 @@ function rechne(s){
     }
     if(block==="inhalt"){ r.pktI=pkt; r.maxI=ks.length*10; }
     else { r.pktS=pkt; r.maxS=ks.length*10; }
-    if(wSum>0) r[block] = gew/wSum*100;
+    /* Auf eine Nachkommastelle festlegen, damit angezeigter Wert und Note immer uebereinstimmen */
+    if(wSum>0) r[block] = Math.round(gew/wSum*1000)/10;
   }
   if(r.fehlt.length) return r;
   {
     const wI=Number(state.blockW.inhalt)||0, wS=Number(state.blockW.sprache)||0;
     if(r.inhalt!==null && r.sprache!==null && wI+wS>0) r.gesamt = (wI*r.inhalt + wS*r.sprache)/(wI+wS);
     else r.gesamt = r.inhalt ?? r.sprache;
+    if(r.gesamt!==null) r.gesamt = Math.round(r.gesamt*10)/10;
   }
   if(r.gesamt!==null){
     const g = r.gesamt; const sch = state.schluessel;
@@ -542,6 +548,8 @@ function rechne(s){
   }
   return r;
 }
+/* Prozentwerte immer mit einer Nachkommastelle und deutschem Dezimalkomma */
+const pct = v => (v===null||v===undefined) ? "\u2013" : v.toFixed(1).replace(".",",")+" %";
 const notePill = n => n===null ? '<span class="pill p-open">offen</span>'
   : '<span class="pill '+(n<=2?"p-ok":n<=4?"p-mid":"p-bad")+'">'+n+'</span>';
 
@@ -671,7 +679,7 @@ function malKurs(){
     const cell = (txt)=>{ const td=document.createElement("td"); td.className="num"; td.textContent=txt; return td; };
     tr.appendChild(cell(r.inhalt===null?"\u2013":r.pktI+"/"+r.maxI));
     tr.appendChild(cell(r.sprache===null?"\u2013":r.pktS+"/"+r.maxS));
-    tr.appendChild(cell(r.gesamt===null?"\u2013":Math.round(r.gesamt)+" %"));
+    tr.appendChild(cell(pct(r.gesamt)));
     const tdn=document.createElement("td"); tdn.className="num"; tdn.innerHTML=notePill(r.note); tr.appendChild(tdn);
     const tdx=document.createElement("td"); tdx.className="num";
     const del=document.createElement("button"); del.className="btn danger"; del.style.padding="5px 9px";
@@ -880,12 +888,12 @@ function docFor(s){
   }
 
   html += '<div class="erg"><h3 style="border:none;margin:0 0 8px">Ergebnis</h3><table><tbody>';
-  html += zeile("Inhalt und Textaufbau", r.pktI+" von "+r.maxI+" Punkten", Math.round(r.inhalt)+" %");
+  html += zeile("Inhalt und Textaufbau", r.pktI+" von "+r.maxI+" Punkten", pct(r.inhalt));
   html += zeile("Sprache"+(s.lrs?" (ohne Lexik und Orthografie)":""),
-                r.pktS+" von "+r.maxS+" Punkten", Math.round(r.sprache)+" %");
+                r.pktS+" von "+r.maxS+" Punkten", pct(r.sprache));
   html += zeile("Gewichtung Inhalt : Sprache", state.blockW.inhalt+" : "+state.blockW.sprache, "");
   html += '<tr><td style="font-weight:600;border-top:2px solid var(--line)">Gesamtergebnis</td>'+
-          '<td class="num" style="border-top:2px solid var(--line)">'+Math.round(r.gesamt)+' %</td>'+
+          '<td class="num" style="border-top:2px solid var(--line)">'+pct(r.gesamt)+'</td>'+
           '<td class="num" style="font-weight:700;font-size:17px;border-top:2px solid var(--line)">Note '+r.note+'</td></tr>';
   html += "</tbody></table></div>";
   html += '<div class="unterschrift">'+esc(m.lehrkraft||"")+(m.lehrkraft?" \u00b7 ":"")+
@@ -916,7 +924,7 @@ $("btn-export").addEventListener("click", async ()=>{
       const dl = await window.claude?.use?.("downloads");
       if(dl){ await dl.save({filename:fn, data}); msg.textContent="Gespeichert."; return; }
     }catch(err){ msg.textContent="Speichern abgebrochen."; return; }
-    $("import-text").value = data;
+    textfeldZeigen(data);
     msg.textContent="Download hier nicht m\u00f6glich \u2013 Inhalt steht unten im Feld, bitte kopieren und sichern.";
     return;
   }
@@ -927,28 +935,58 @@ $("btn-export").addEventListener("click", async ()=>{
     setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); },1000);
     msg.textContent="Gespeichert als "+fn;
   }catch(e){
-    $("import-text").value = data;
+    textfeldZeigen(data);
     msg.textContent="Download nicht m\u00f6glich \u2013 Inhalt steht unten im Feld, bitte kopieren und sichern.";
   }
 });
 $("btn-copy").addEventListener("click", async ()=>{
   const msg=$("save-msg");
   try{ await navigator.clipboard.writeText(JSON.stringify(state,null,2)); msg.textContent="In die Zwischenablage kopiert."; }
-  catch(e){ $("import-text").value = JSON.stringify(state,null,2); msg.textContent="Kopieren nicht erlaubt \u2013 Inhalt steht unten im Feld."; }
+  catch(e){ textfeldZeigen(JSON.stringify(state,null,2)); msg.textContent="Kopieren nicht erlaubt \u2013 Inhalt steht unten im Feld."; }
 });
-function importiere(txt){
-  const msg=$("import-msg");
-  try{
-    const obj=JSON.parse(txt);
-    if(!laden(obj)) throw new Error("Format");
-    save(); malEinstellungen(); malKurs(); malBewertung(); malGutachten();
-    msg.textContent="Sicherung geladen: "+state.schueler.length+" Gutachten."; 
-  }catch(e){ msg.textContent="Das ist keine g\u00fcltige Sicherungsdatei dieses Werkzeugs."; }
+/* Notweg, wenn kein Download moeglich ist: Text sichtbar ins Feld legen */
+function textfeldZeigen(data){
+  const ta=$("import-text"); ta.value=data;
+  const d=ta.closest("details"); if(d) d.open=true;
+  try{ ta.scrollIntoView({block:"nearest"}); }catch(e){}
 }
-$("btn-import").addEventListener("click",()=>importiere($("import-text").value));
+function sageImport(text, art){
+  const msg=$("import-msg");
+  msg.textContent=text;
+  msg.style.color = art==="ok" ? "var(--good)" : art==="fehler" ? "var(--bad)" : "var(--muted)";
+}
+function importiere(txt, quelle){
+  const roh = String(txt||"").replace(/^\uFEFF/,"").trim();
+  if(!roh){
+    sageImport(quelle==="datei"
+      ? "Die Datei ist leer."
+      : "Das Textfeld ist leer. W\u00e4hle oben eine Datei aus \u2013 sie wird automatisch geladen.","fehler");
+    return;
+  }
+  let obj;
+  try{ obj = JSON.parse(roh); }
+  catch(e){
+    sageImport("Die Datei l\u00e4sst sich nicht lesen. Es muss eine Sicherung dieses Werkzeugs sein (Endung .json).","fehler");
+    return;
+  }
+  if(!obj || typeof obj!=="object" || !Array.isArray(obj.schueler)){
+    sageImport("Die Datei ist zwar lesbar, enth\u00e4lt aber keine Gutachten dieses Werkzeugs.","fehler");
+    return;
+  }
+  if(!laden(obj)){ sageImport("Die Sicherung konnte nicht \u00fcbernommen werden.","fehler"); return; }
+  save(); malEinstellungen(); malKurs(); malBewertung(); malGutachten();
+  const n = state.schueler.length;
+  sageImport("Geladen: "+n+(n===1?" Gutachten":" Gutachten")+". Du findest sie im Bereich \u201eKurs\u201c.","ok");
+}
+$("btn-import").addEventListener("click",()=>importiere($("import-text").value,"text"));
 $("file-import").addEventListener("change",e=>{
-  const f=e.target.files?.[0]; if(!f) return;
-  const fr=new FileReader(); fr.onload=()=>importiere(String(fr.result)); fr.readAsText(f);
+  const f=e.target.files?.[0];
+  if(!f){ return; }
+  sageImport("Lese "+f.name+" \u2026");
+  const fr=new FileReader();
+  fr.onload=()=>{ importiere(String(fr.result),"datei"); e.target.value=""; };
+  fr.onerror=()=>{ sageImport("Die Datei konnte nicht gelesen werden.","fehler"); e.target.value=""; };
+  fr.readAsText(f);
 });
 let resetArmed=false;
 $("btn-reset").addEventListener("click",()=>{
