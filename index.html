@@ -431,7 +431,6 @@ const KRIT = Object.fromEntries(KRITERIEN.map(k=>[k.id,k]));
 
 /* ---------- Zustand ---------- */
 const DEF_SCHLUESSEL = [95,80,60,40,20];  /* Untergrenzen fuer Note 1..5 */
-const ALT_SCHLUESSEL = [92,81,67,50,30];  /* frueherer Standard, wird mitgezogen */
 let uid = Date.now();
 const nid = () => "s"+(++uid);
 
@@ -557,11 +556,8 @@ function laden(obj){
   state.aktiv = Object.assign({outline:true,analysis:true,comment:true,blog:false}, obj.aktiv||{});
   state.blockW = Object.assign({inhalt:50,sprache:50}, obj.blockW||{});
   state.kritW = obj.kritW||{};
-  /* Alte Sicherungen mit dem frueheren Standardschluessel ziehen den neuen nach;
-     ein selbst eingestellter Schluessel bleibt unangetastet. */
   const sch = obj.schluessel;
-  state.schluessel = (Array.isArray(sch) && sch.length===5 &&
-      !sch.every((v,i)=>v===ALT_SCHLUESSEL[i])) ? sch.slice() : [...DEF_SCHLUESSEL];
+  state.schluessel = (Array.isArray(sch) && sch.length===5) ? sch.slice() : [...DEF_SCHLUESSEL];
   state.schueler = obj.schueler.map(s=>({id:s.id||nid(),vorname:s.vorname||"",nachname:s.nachname||"",
     beispiel:!!s.beispiel,lrs:!!s.lrs,form:s.form||"",w:s.w||{}}));
   if(!state.schueler.some(s=>s.id===state.aktuell)) state.aktuell = state.schueler[0]?.id ?? null;
