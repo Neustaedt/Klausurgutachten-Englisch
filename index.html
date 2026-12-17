@@ -12,7 +12,7 @@
   /* Layout: feste Kopfleiste mit Reitern, darunter eine Arbeitsspalte von max. 1100px */
   :root{
     --bg:#f4f2ee; --surface:#fffefc; --surface-2:#f0ede7; --ink:#1b1e22; --muted:#5d6471;
-    --line:#d9d4ca; --accent:#1d4e6f; --accent-soft:#e3edf3;
+    --line:#d9d4ca; --accent:#1d4e6f; --accent-soft:#e3edf3; --on-accent:#ffffff;
     --good:#2f6f4a; --mid:#8a6410; --bad:#9c3a2c;
     --display:"Source Serif 4",Georgia,"Times New Roman",serif;
     --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
@@ -20,12 +20,12 @@
   }
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
     --bg:#14171a; --surface:#1c2025; --surface-2:#23282e; --ink:#eceae6; --muted:#9aa3b0;
-    --line:#333a42; --accent:#7cb4d4; --accent-soft:#22313c;
+    --line:#333a42; --accent:#7cb4d4; --accent-soft:#22313c; --on-accent:#10171c;
     --good:#78c49a; --mid:#d8b05a; --bad:#e08878; color-scheme:dark;
   }}
   :root[data-theme="dark"]{
     --bg:#14171a; --surface:#1c2025; --surface-2:#23282e; --ink:#eceae6; --muted:#9aa3b0;
-    --line:#333a42; --accent:#7cb4d4; --accent-soft:#22313c;
+    --line:#333a42; --accent:#7cb4d4; --accent-soft:#22313c; --on-accent:#10171c;
     --good:#78c49a; --mid:#d8b05a; --bad:#e08878; color-scheme:dark;
   }
   *{box-sizing:border-box}
@@ -82,13 +82,12 @@
   label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);font-weight:500}
   label.f input,label.f select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;
        color:var(--ink);font-size:14px;width:100%}
-  .btn{background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:6px;padding:8px 14px;
-       cursor:pointer;font-weight:500;font-size:14px}
-  :root[data-theme="dark"] .btn,:root:not([data-theme="light"]) .btn{color:#10171c}
-  @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .btn{color:#fff}}
+  .btn{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);border-radius:6px;
+       padding:8px 14px;cursor:pointer;font-weight:500;font-size:14px}
+  .btn:hover{filter:brightness(1.08)}
   .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
-  .btn.ghost:hover{background:var(--surface-2)}
   .btn.danger{background:transparent;color:var(--bad);border-color:var(--line)}
+  .btn.ghost:hover,.btn.danger:hover{background:var(--surface-2);filter:none}
   .btn:disabled{opacity:.45;cursor:not-allowed}
   .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   .chk{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;padding:6px 0}
@@ -149,6 +148,10 @@
     <h2>Notenschl&uuml;ssel</h2>
     <p class="hint">Prozentuale Untergrenze je Note. Voreingestellt sind 95 / 80 / 60 / 40 / 20&nbsp;%. Gilt an Ihrer Schule ein anderer Schl&uuml;ssel, tragen Sie ihn hier ein &ndash; er entscheidet &uuml;ber jede Note.</p>
     <div id="schluessel" class="grid g3"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn ghost" id="btn-schluessel-std">Standardwerte wiederherstellen</button>
+      <span id="schluessel-msg" style="font-size:13px;color:var(--muted)"></span>
+    </div>
   </div>
 
 </section>
@@ -226,7 +229,7 @@
   .pt{width:40px;height:38px;border-radius:7px;border:1px solid var(--line);background:var(--bg);cursor:pointer;
       font-weight:600;font-variant-numeric:tabular-nums}
   .pt:hover{border-color:var(--accent)}
-  .pt[aria-pressed="true"]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+  .pt[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
   .bem{padding:12px 18px;border-top:1px solid var(--line);background:var(--surface)}
   .bem textarea{width:100%;min-height:58px;background:var(--bg);border:1px solid var(--line);border-radius:6px;
        padding:8px 10px;resize:vertical;font-size:14px}
@@ -626,6 +629,10 @@ function malSummen(){
 });
 ["inhalt","sprache"].forEach(b=>{
   $("w-"+b).addEventListener("input",e=>{ state.blockW[b]=Number(e.target.value)||0; save(); });
+});
+$("btn-schluessel-std").addEventListener("click",()=>{
+  state.schluessel=[...DEF_SCHLUESSEL]; save(); malEinstellungen(); malKurs();
+  $("schluessel-msg").textContent="Zur\u00fcckgesetzt auf "+DEF_SCHLUESSEL.join(" / ")+" %.";
 });
 
 /* --- Kurs --- */
