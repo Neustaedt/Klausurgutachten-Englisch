@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klausurgutachten Klasse 10</title>
+<meta name="claude:search" content="Werkzeug zum Erstellen von Klausurgutachten im Fach Englisch für eine 10. Klasse. Man legt die Klausur an, gewichtet Outline, Analysis und Comment sowie Ausdruck, Lexik und Grammatik, bewertet jede Schülerin und jeden Schüler über anklickbare Textbausteine mit Punkten und erhält fertige Gutachtentexte, eine Kursübersicht und eine Notenverteilung. Angelehnt an das Online-Klausurgutachten Brandenburg, aber für die Sekundarstufe I mit Noten von 1 bis 6.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+  /* Layout: feste Kopfleiste mit Reitern, darunter eine Arbeitsspalte von max. 1100px */
+  :root{
+    --bg:#f4f2ee; --surface:#fffefc; --surface-2:#f0ede7; --ink:#1b1e22; --muted:#5d6471;
+    --line:#d9d4ca; --accent:#1d4e6f; --accent-soft:#e3edf3;
+    --good:#2f6f4a; --mid:#8a6410; --bad:#9c3a2c;
+    --display:"Source Serif 4",Georgia,"Times New Roman",serif;
+    --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#14171a; --surface:#1c2025; --surface-2:#23282e; --ink:#eceae6; --muted:#9aa3b0;
+    --line:#333a42; --accent:#7cb4d4; --accent-soft:#22313c;
+    --good:#78c49a; --mid:#d8b05a; --bad:#e08878; color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#14171a; --surface:#1c2025; --surface-2:#23282e; --ink:#eceae6; --muted:#9aa3b0;
+    --line:#333a42; --accent:#7cb4d4; --accent-soft:#22313c;
+    --good:#78c49a; --mid:#d8b05a; --bad:#e08878; color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+  h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+  button,input,select,textarea{font:inherit;color:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+  .shell{max-width:1100px;margin:0 auto;padding:0 16px 64px}
+  header.top{background:var(--surface);border-bottom:1px solid var(--line)}
+  .top-in{max-width:1100px;margin:0 auto;padding:14px 16px 0;display:flex;flex-direction:column;gap:12px}
+  .brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px}
+  .brand h1{font-size:21px;letter-spacing:-.01em}
+  .brand .sub{color:var(--muted);font-size:13px}
+  .tabs{display:flex;flex-wrap:wrap;gap:2px}
+  .tab{background:none;border:1px solid transparent;border-bottom:none;padding:8px 14px;border-radius:6px 6px 0 0;
+       color:var(--muted);cursor:pointer;font-weight:500;font-size:14px}
+  .tab:hover{color:var(--ink);background:var(--surface-2)}
+  .tab[aria-selected="true"]{background:var(--bg);border-color:var(--line);color:var(--ink);
+       margin-bottom:-1px;padding-bottom:9px}
+  .view{display:none;padding-top:22px}
+  .view.on{display:block}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <h1>Klausurgutachten Klasse 10</h1>
+      <span class="sub">Englisch &middot; Outline, Analysis, Comment &middot; Noten 1&ndash;6</span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Bereiche">
+      <button class="tab" role="tab" aria-selected="true" data-view="einstellungen">Einstellungen</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="kurs">Kurs</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="bewertung">Bewertung</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="gutachten">Gutachten</button>
+      <button class="tab" role="tab" aria-selected="false" data-view="sichern">Sichern</button>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:18px}
+  .card > h2{font-size:17px;margin-bottom:4px}
+  .card > .hint{color:var(--muted);font-size:13px;margin:0 0 16px}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+  label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);font-weight:500}
+  label.f input,label.f select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;
+       color:var(--ink);font-size:14px;width:100%}
+  .btn{background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:6px;padding:8px 14px;
+       cursor:pointer;font-weight:500;font-size:14px}
+  :root[data-theme="dark"] .btn,:root:not([data-theme="light"]) .btn{color:#10171c}
+  @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) .btn{color:#fff}}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn.ghost:hover{background:var(--surface-2)}
+  .btn.danger{background:transparent;color:var(--bad);border-color:var(--line)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .chk{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;padding:6px 0}
+  .chk input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+  .sum{font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;padding:4px 9px;border-radius:999px;
+       background:var(--surface-2);border:1px solid var(--line)}
+  .sum.bad{color:var(--bad);border-color:var(--bad)}
+  .sum.ok{color:var(--good)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .scroll{overflow-x:auto}
+</style>
+
+<div class="shell">
+
+<!-- ========================= EINSTELLUNGEN ========================= -->
+<section class="view on" id="v-einstellungen" role="tabpanel">
+
+  <div class="card">
+    <h2>Angaben zur Klausur</h2>
+    <p class="hint">Erscheinen im Kopf jedes Gutachtens.</p>
+    <div class="grid g2">
+      <label class="f">Name der Lehrkraft<input id="m-lehrkraft" type="text" placeholder="Ihr Name"></label>
+      <label class="f">Name der Schule<input id="m-schule" type="text" placeholder="Ihre Schule"></label>
+      <label class="f">Klasse / Kurs<input id="m-kurs" type="text" placeholder="z.B. 10b"></label>
+      <label class="f">Bezeichnung der Klausur<input id="m-klausur" type="text" placeholder="z.B. 2. Klassenarbeit"></label>
+      <label class="f">Datum<input id="m-datum" type="date"></label>
+      <label class="f">Fach<input id="m-fach" type="text" value="Englisch"></label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Gestellte Aufgaben</h2>
+    <p class="hint">Nur ausgew&auml;hlte Aufgaben werden bewertet und im Gutachten ausgegeben. Die Gewichtung passt sich automatisch an.</p>
+    <div id="task-toggles" class="grid g2"></div>
+  </div>
+
+  <div class="card">
+    <h2>Gewichtung</h2>
+    <p class="hint">Erst das Verh&auml;ltnis der beiden Bl&ouml;cke, dann die Anteile innerhalb jedes Blocks. Beide Blocksummen m&uuml;ssen 100&nbsp;% ergeben.</p>
+    <div class="grid g2" style="margin-bottom:18px">
+      <label class="f">Inhalt &amp; Textaufbau (%)<input id="w-inhalt" type="number" min="0" max="100" step="5" value="50"></label>
+      <label class="f">Sprache (%)<input id="w-sprache" type="number" min="0" max="100" step="5" value="50"></label>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h3 style="font-size:15px">Inhalt &amp; Textaufbau</h3><span class="sum" id="sum-inhalt">&ndash;</span>
+    </div>
+    <div id="w-list-inhalt" class="grid g3" style="margin-bottom:20px"></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <h3 style="font-size:15px">Sprache</h3><span class="sum" id="sum-sprache">&ndash;</span>
+    </div>
+    <div id="w-list-sprache" class="grid g3"></div>
+  </div>
+
+  <div class="card">
+    <h2>Notenschl&uuml;ssel</h2>
+    <p class="hint">Prozentuale Untergrenze je Note. Voreingestellt ist der in Brandenburg gebr&auml;uchliche Schl&uuml;ssel f&uuml;r die Sekundarstufe&nbsp;I &ndash; pr&uuml;fen Sie ihn gegen die Festlegung Ihrer Fachkonferenz.</p>
+    <div id="schluessel" class="grid g3"></div>
+  </div>
+
+</section>
+
+<!-- ========================= KURS ========================= -->
+<style>
+  .tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:18px}
+  .tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .tile .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+  .tile .v{font-family:var(--display);font-size:26px;font-variant-numeric:tabular-nums;margin-top:2px}
+  .pill{display:inline-block;min-width:26px;text-align:center;padding:2px 8px;border-radius:999px;font-weight:600;
+        font-variant-numeric:tabular-nums;font-size:13px;border:1px solid}
+  .p-ok{color:var(--good);border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,transparent)}
+  .p-mid{color:var(--mid);border-color:var(--mid);background:color-mix(in srgb,var(--mid) 10%,transparent)}
+  .p-bad{color:var(--bad);border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+  .p-open{color:var(--muted);border-color:var(--line);background:var(--surface-2)}
+  .namebtn{background:none;border:none;padding:0;color:var(--accent);font-weight:600;cursor:pointer;text-align:left;
+           text-decoration:underline;text-underline-offset:3px}
+  .chart{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:end;height:170px;margin-top:6px}
+  .bar-wrap{display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:6px}
+  .bar{background:var(--accent);border-radius:4px 4px 0 0;min-height:3px;position:relative}
+  .bar .n{position:absolute;top:-20px;left:0;right:0;text-align:center;font-size:12px;font-weight:600;
+          font-variant-numeric:tabular-nums;color:var(--ink)}
+  .chart-x{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;border-top:1px solid var(--line);padding-top:6px;
+           text-align:center;font-size:13px;font-weight:600}
+  .chart-x span small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+  .tag{font-size:11px;background:var(--surface-2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--muted)}
+</style>
+<section class="view" id="v-kurs" role="tabpanel">
+  <div class="tiles" id="kurs-tiles"></div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <h2 style="margin:0">Sch&uuml;lerinnen und Sch&uuml;ler</h2>
+      <div class="row">
+        <input id="neu-vorname" type="text" placeholder="Vorname" style="background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:120px">
+        <input id="neu-nachname" type="text" placeholder="Nachname" style="background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:130px">
+        <button class="btn" id="btn-anlegen">Anlegen</button>
+      </div>
+    </div>
+    <div class="scroll"><table id="kurs-tabelle"><tbody></tbody></table></div>
+    <p class="hint" style="margin:14px 0 0">Auf den Namen klicken, um das Gutachten zu bearbeiten. Eine Note erscheint erst, wenn alle gewerteten Kriterien eine Punktzahl haben.</p>
+  </div>
+
+  <div class="card">
+    <h2>Notenverteilung</h2>
+    <p class="hint">Z&auml;hlt nur vollst&auml;ndig bewertete Gutachten.</p>
+    <div class="chart" id="chart"></div>
+    <div class="chart-x" id="chart-x"></div>
+  </div>
+</section>
+
+<!-- ========================= BEWERTUNG ========================= -->
+<style>
+  .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+  .pick select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:200px}
+  .krit{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:16px;overflow:hidden}
+  .krit > header{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between;
+       padding:13px 18px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+  .krit > header h3{font-size:16px}
+  .krit .meta{font-size:13px;color:var(--muted);display:flex;gap:12px;align-items:center}
+  .band{display:grid;grid-template-columns:1fr auto;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line);
+        align-items:center}
+  .band:last-child{border-bottom:none}
+  .band.sel{background:var(--accent-soft)}
+  .asp{display:flex;align-items:flex-start;gap:9px;font-size:13.5px;line-height:1.45;padding:3px 0;color:var(--muted)}
+  .asp.on{color:var(--ink)}
+  .asp input{margin:3px 0 0;width:15px;height:15px;accent-color:var(--accent);flex:none}
+  .asp b{font-weight:600}
+  .icon{width:15px;height:15px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.7;
+        stroke-linecap:round;stroke-linejoin:round}
+  .warn{color:var(--bad);font-size:12.5px;padding:0 18px 12px}
+  .krit.off{opacity:.62}
+  .pts{display:flex;gap:6px;flex:none}
+  .pt{width:40px;height:38px;border-radius:7px;border:1px solid var(--line);background:var(--bg);cursor:pointer;
+      font-weight:600;font-variant-numeric:tabular-nums}
+  .pt:hover{border-color:var(--accent)}
+  .pt[aria-pressed="true"]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+  .bem{padding:12px 18px;border-top:1px solid var(--line);background:var(--surface)}
+  .bem textarea{width:100%;min-height:58px;background:var(--bg);border:1px solid var(--line);border-radius:6px;
+       padding:8px 10px;resize:vertical;font-size:14px}
+  .bem label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  .blockhead{font-family:var(--display);font-size:19px;margin:24px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line)}
+  .empty{text-align:center;color:var(--muted);padding:44px 20px;background:var(--surface);
+         border:1px dashed var(--line);border-radius:10px}
+</style>
+<section class="view" id="v-bewertung" role="tabpanel">
+  <div class="pick">
+    <label class="f" style="flex-direction:row;align-items:center;gap:8px">Gutachten f&uuml;r
+      <select id="sel-schueler"></select></label>
+    <button class="btn ghost" id="btn-prev">&larr; Vorherige</button>
+    <button class="btn ghost" id="btn-next">N&auml;chste &rarr;</button>
+    <label class="chk" style="margin-left:auto"><input type="checkbox" id="chk-lrs">
+      Notenschutz LRS &ndash; Lexik und Orthografie nicht gewertet</label>
+  </div>
+  <p class="hint" style="margin:-8px 0 18px;color:var(--muted);font-size:13px">
+    Punkte und Formulierungen sind unabh&auml;ngig: Die Zahl rechts vergibt die Punkte, die H&auml;kchen links w&auml;hlen
+    den Gutachtentext &ndash; auch aus einer anderen Stufe. Der erste Punkteklick belegt die Formulierungen derselben
+    Stufe vor; danach lassen sie sich einzeln umstellen.</p>
+  <div id="bewertung-body"></div>
+</section>
+
+<!-- ========================= GUTACHTEN ========================= -->
+<style>
+  .doc{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:30px 34px;margin-bottom:20px;
+       max-width:78ch}
+  .doc h2{font-size:20px;margin-bottom:2px}
+  .doc .kopf{font-size:13px;color:var(--muted);margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .doc h3{font-size:15px;margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+  .doc h4{font-size:14px;margin:14px 0 3px;font-family:var(--body);font-weight:600}
+  .doc p{margin:0 0 7px;font-size:14px}
+  .doc .pkt{color:var(--muted);font-weight:500}
+  .doc .anm{font-style:italic;color:var(--muted)}
+  .doc .erg{margin-top:22px;padding-top:14px;border-top:2px solid var(--line)}
+  .doc .erg table{font-size:14px}
+  .doc .unterschrift{margin-top:34px;font-size:13px;color:var(--muted)}
+  @media print{
+    header.top,.view:not(.on),.noprint{display:none!important}
+    body{background:#fff;color:#000;font-size:11pt}
+    .shell{max-width:none;padding:0}
+    .doc{border:none;border-radius:0;padding:0;margin:0 0 20mm;max-width:none;break-after:page;background:#fff}
+    .doc:last-child{break-after:auto}
+    .doc h3,.doc .erg{break-after:avoid}
+  }
+</style>
+<section class="view" id="v-gutachten" role="tabpanel">
+  <div class="card noprint">
+    <h2>Gutachten ausgeben</h2>
+    <p class="hint">Zum Drucken oder als PDF sichern: Strg&nbsp;+&nbsp;P (Mac: &#8984;&nbsp;+&nbsp;P). Jedes Gutachten beginnt auf einer neuen Seite.</p>
+    <div class="row">
+      <label class="f" style="flex-direction:row;align-items:center;gap:8px">Auswahl
+        <select id="sel-doc"><option value="__all__">Alle vollst&auml;ndigen Gutachten</option></select></label>
+      <label class="chk"><input type="checkbox" id="chk-punkte" checked> Punkte je Kriterium ausweisen</label>
+      <button class="btn" id="btn-print" hidden>Drucken</button>
+    </div>
+  </div>
+  <div id="doc-body"></div>
+</section>
+
+<!-- ========================= SICHERN ========================= -->
+<section class="view" id="v-sichern" role="tabpanel">
+  <div class="card">
+    <h2>Sichern und fortsetzen</h2>
+    <p class="hint">Alle Daten bleiben in Ihrem Browser und werden nirgendwo hochgeladen. Trotzdem gilt: Der Browserspeicher kann verloren gehen. Sichern Sie Ihren Arbeitsstand als Datei, bevor Sie eine l&auml;ngere Pause machen.</p>
+    <div class="row" style="margin-bottom:18px">
+      <button class="btn" id="btn-export">Sicherungsdatei speichern</button>
+      <button class="btn ghost" id="btn-copy">In die Zwischenablage kopieren</button>
+      <span id="save-msg" style="font-size:13px;color:var(--muted)"></span>
+    </div>
+    <label class="f">Sicherung einlesen &ndash; Datei w&auml;hlen oder Text einf&uuml;gen
+      <input type="file" id="file-import" accept=".json,application/json"></label>
+    <textarea id="import-text" placeholder="Hier den Inhalt einer Sicherung einf&uuml;gen&hellip;" style="width:100%;min-height:90px;margin-top:10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 11px;resize:vertical;font-size:13px"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" id="btn-import">Eingef&uuml;gte Sicherung laden</button>
+      <span id="import-msg" style="font-size:13px;color:var(--muted)"></span>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Datenschutz</h2>
+    <p class="hint" style="margin:0">Sicherungsdateien enthalten Klarnamen und Bewertungen. Bewahren Sie sie auf einem dienstlich zul&auml;ssigen Datentr&auml;ger auf und l&ouml;schen Sie sie, sobald die Gutachten fertig und ausgeh&auml;ndigt sind.</p>
+  </div>
+  <div class="card">
+    <h2>Alles zur&uuml;cksetzen</h2>
+    <p class="hint">L&ouml;scht alle Sch&uuml;lerdaten und Bewertungen in diesem Browser. Einstellungen und Notenschl&uuml;ssel bleiben erhalten.</p>
+    <button class="btn danger" id="btn-reset">Sch&uuml;lerdaten l&ouml;schen</button>
+  </div>
+</section>
+
+</div><!-- /shell -->
+
+<script>
+"use strict";
+
+/* ---------- Kriterien und Textbausteine ---------- */
+const BANDS = [[10,9],[8,7],[6,5],[4,3],[2,1],[0]];
+const BANDLABEL = ["10\u20139","8\u20137","6\u20135","4\u20133","2\u20131","0"];
+
+const KRITERIEN = [
+ {id:"outline", block:"inhalt", optional:true, titel:"Aufgabe 1 \u2013 Outline",
+  aspekte:["Inhaltliche Erfassung","Struktur"],
+  t:[
+   ["Alle zentralen Aspekte des Ausgangstextes sind korrekt und aufgabenbezogen wiedergegeben.",
+    "Die Gliederung ist klar (Einleitung \u2013 Hauptteil \u2013 Schluss); ein roter Faden ist durchg\u00e4ngig erkennbar."],
+   ["Die wesentlichen Aspekte des Ausgangstextes sind korrekt wiedergegeben.",
+    "Die Struktur ist klar; es zeigen sich kleinere Ungenauigkeiten."],
+   ["Relevante Aspekte sind vorhanden, bleiben jedoch oberfl\u00e4chlich.",
+    "Eine Struktur ist erkennbar, wird aber nicht konsequent durchgehalten."],
+   ["Mehrere zentrale Aspekte fehlen oder sind ungenau wiedergegeben.",
+    "Die Struktur ist schwach bzw. unausgewogen."],
+   ["Die Wiedergabe ist sehr l\u00fcckenhaft und in Teilen inhaltlich falsch.",
+    "Eine Struktur ist kaum erkennbar; der Text bleibt aufz\u00e4hlend."],
+   ["Die Aufgabenstellung ist nicht erf\u00fcllt.",
+    "Es liegt kein strukturierter Text vor."]]},
+
+ {id:"analysis", block:"inhalt", optional:true, titel:"Aufgabe 2 \u2013 Analysis",
+  aspekte:["Deutung und Gestaltungsmittel","Textbezug und Zitate","Aufbau"],
+  t:[
+   ["Die Aufgabe ist umfassend und korrekt erf\u00fcllt; relevante Gestaltungsmittel werden sicher erkannt und durchg\u00e4ngig funktional auf ihre Wirkung hin gedeutet. Die Darstellung bleibt durchg\u00e4ngig analytisch.",
+    "Der Textbezug ist durchg\u00e4ngig pr\u00e4zise und differenziert; Belege sind sachgem\u00e4\u00df ausgew\u00e4hlt, funktional eingebunden und korrekt zitiert.",
+    "Der Aufbau ist klar strukturiert, redundanzfrei und durchg\u00e4ngig koh\u00e4rent; der Einleitungssatz enth\u00e4lt die erforderlichen Textangaben."],
+   ["Die relevanten Aspekte sind weitgehend ber\u00fccksichtigt; Gestaltungsmittel werden \u00fcberwiegend erkannt und weitgehend folgerichtig gedeutet. Die Darstellung ist \u00fcberwiegend analytisch.",
+    "Der Textbezug ist weitgehend pr\u00e4zise; Belege sind weitgehend sachgem\u00e4\u00df und funktional eingebunden, die Zitiertechnik ist weitgehend korrekt.",
+    "Der Aufbau ist strukturiert sowie weitgehend redundanzfrei und koh\u00e4rent."],
+   ["Mehrere relevante Aspekte sind ber\u00fccksichtigt; Gestaltungsmittel werden benannt, die Deutung bleibt nachvollziehbar, aber knapp. Stellenweise wird nacherz\u00e4hlt statt analysiert.",
+    "Der Textbezug ist im Wesentlichen treffend; Belege sind vorhanden, wirken teilweise angeh\u00e4ngt, die Zitiertechnik weist M\u00e4ngel auf.",
+    "Der Aufbau ist im Wesentlichen strukturiert; einzelne Redundanzen treten auf, der Text bleibt im Wesentlichen koh\u00e4rent."],
+   ["Nur wenige relevante Aspekte sind ber\u00fccksichtigt; Gestaltungsmittel werden \u00fcberwiegend lediglich benannt und kaum gedeutet. Die Darstellung ist \u00fcberwiegend nacherz\u00e4hlend.",
+    "Der Textbezug ist nur ansatzweise treffend; es finden sich wenige oder unpassende Belege, die Zitiertechnik ist \u00fcberwiegend fehlerhaft.",
+    "Der Aufbau ist ansatzweise strukturiert, wiederholt redundant und noch koh\u00e4rent."],
+   ["Kaum relevante Aspekte sind ber\u00fccksichtigt; Gestaltungsmittel werden kaum erkannt, eine Deutung fehlt weitgehend. Der Text bleibt im Kern eine Nacherz\u00e4hlung.",
+    "Ein Textbezug ist kaum vorhanden bzw. wenig treffend; Belege sind nicht sachgem\u00e4\u00df.",
+    "Der Aufbau ist kaum strukturiert, h\u00e4ufig redundant und kaum noch koh\u00e4rent."],
+   ["Die Aufgabenstellung ist nicht erf\u00fcllt; eine Deutung ist nicht erkennbar.",
+    "Der Textbezug fehlt bzw. ist falsch; Belege fehlen.",
+    "Der Text ist unstrukturiert, redundant und inkoh\u00e4rent."]]},
+
+ {id:"comment", block:"inhalt", optional:true, titel:"Aufgabe 3a \u2013 Comment",
+  aspekte:["Position und Argumentation","Aufbau"],
+  t:[
+   ["Die Position ist klar bezogen und schl\u00fcssig begr\u00fcndet; Pro- und Contra-Aspekte werden reflektiert.",
+    "Der Aufbau ist klar (Einleitung \u2013 Argumentation \u2013 Schluss), die Reihenfolge der Argumente logisch."],
+   ["Die Position ist klar; die Argumentation ist \u00fcberwiegend schl\u00fcssig.",
+    "Der Aufbau ist klar, es zeigen sich kleinere Br\u00fcche."],
+   ["Die Position ist erkennbar; die Argumente sind wenig ausgef\u00fchrt.",
+    "Eine Grundstruktur ist vorhanden, wirkt jedoch unausgewogen."],
+   ["Die Position bleibt unklar; die Argumentation ist schwach.",
+    "Die Abfolge ist unklar, die Argumente sind ungeordnet."],
+   ["Eine klare Stellungnahme fehlt; der Aufgabenbezug ist kaum gegeben.",
+    "Ein Aufbau ist nicht erkennbar, der Text wirkt sprunghaft."],
+   ["Die Aufgabenstellung ist nicht erf\u00fcllt.",
+    "Es liegt kein strukturierter Text vor."]]},
+
+ {id:"blog", block:"inhalt", optional:true, titel:"Aufgabe 3b \u2013 Blog Post",
+  aspekte:["Perspektive und Inhalt","Aufbau und Adressatenbezug"],
+  t:[
+   ["Die pers\u00f6nliche Perspektive ist klar erkennbar; die Vorteile werden differenziert dargestellt.",
+    "Der Beitrag folgt einem typischen Blog-Aufbau (\u00dcberschrift, Einleitung, Hauptteil, Schluss) und ist adressatenorientiert gestaltet."],
+   ["Die pers\u00f6nliche Sicht ist erkennbar; die Vorteile sind nachvollziehbar dargestellt.",
+    "Der Blog-Aufbau ist erkennbar und weist kleinere M\u00e4ngel auf."],
+   ["Vorteile werden genannt, bleiben jedoch oberfl\u00e4chlich.",
+    "Eine Grundstruktur ist vorhanden, bleibt aber wenig klar."],
+   ["Die Inhalte sind wenig relevant oder bleiben allgemein.",
+    "Der Aufbau ist kaum blogtypisch."],
+   ["Eine pers\u00f6nliche Perspektive ist kaum erkennbar.",
+    "Ein Aufbau ist nicht erkennbar."],
+   ["Die Aufgabenstellung ist nicht erf\u00fcllt.",
+    "Es liegt kein strukturierter Text vor."]]},
+
+ {id:"ausdruck", block:"sprache", optional:false, titel:"Ausdruck und Stil",
+  aspekte:["Ausdruck und Stil"],
+  t:[
+   ["Der Ausdruck ist sehr klar, fl\u00fcssig sowie adressaten- und textsortengerecht; die Gedanken sind logisch miteinander verbunden."],
+   ["Der Stil ist \u00fcberwiegend klar; die Gedankeng\u00e4nge sind gut nachvollziehbar."],
+   ["Der Ausdruck ist verst\u00e4ndlich, die Formulierungen bleiben meist einfach und wenig variabel."],
+   ["Der Ausdruck ist oft ungenau oder umst\u00e4ndlich; \u00dcberg\u00e4nge fehlen h\u00e4ufig, einzelne Passagen bleiben unklar."],
+   ["Der Ausdruck ist \u00fcberwiegend unklar; es treten starke Wiederholungen auf, Sinnzusammenh\u00e4nge sind schwer erkennbar."],
+   ["Ein zusammenh\u00e4ngender Ausdruck liegt nicht vor; der Text besteht aus Satzfragmenten und Stichw\u00f6rtern."]]},
+
+ {id:"lexik", block:"sprache", optional:false, titel:"Lexik und Orthografie",
+  aspekte:["Lexik und Orthografie"],
+  t:[
+   ["Der Wortschatz ist differenziert, die Wortwahl treffend; es finden sich nur vereinzelte Rechtschreibfehler."],
+   ["Der Wortschatz ist angemessen; einzelne Wortwahlen sind ungenau, es treten mehrere kleinere Rechtschreibfehler auf."],
+   ["Der Wortschatz ist eingeschr\u00e4nkt, Wiederholungen sind h\u00e4ufig; Fehler treten regelm\u00e4\u00dfig auf, die Verst\u00e4ndlichkeit ist meist gegeben."],
+   ["Der Wortschatz ist sehr begrenzt, die Wortwahl teilweise falsch; zahlreiche Rechtschreibfehler st\u00f6ren den Lesefluss."],
+   ["Der Wortschatz ist stark eingeschr\u00e4nkt; zahlreiche W\u00f6rter sind falsch oder fehlen, der Text ist trotz Kontext teilweise unverst\u00e4ndlich."],
+   ["Es bestehen massive Rechtschreibprobleme; W\u00f6rter sind oft nicht identifizierbar, die Verst\u00e4ndlichkeit ist weitgehend aufgehoben."]]},
+
+ {id:"grammatik", block:"sprache", optional:false, titel:"Grammatik und Satzbau",
+  aspekte:["Grammatik und Satzbau"],
+  t:[
+   ["Die Zeitformen werden sicher verwendet; auch komplexere Satzstrukturen mit Nebens\u00e4tzen sind \u00fcberwiegend korrekt, die Verst\u00e4ndlichkeit ist jederzeit gegeben."],
+   ["Die Zeitformen sind meist korrekt; Fehler treten bei komplexeren Strukturen auf, ohne die Verst\u00e4ndlichkeit zu beeintr\u00e4chtigen."],
+   ["Es treten h\u00e4ufiger Fehler auf; einfache Strukturen sind meist korrekt, die Verst\u00e4ndlichkeit ist \u00fcberwiegend gegeben."],
+   ["Es treten viele Fehler auf, auch bei den Zeitformen; der Satzbau ist oft sehr einfach oder fehlerhaft, die Verst\u00e4ndlichkeit ist eingeschr\u00e4nkt."],
+   ["Es treten sehr viele gravierende Fehler auf; auch einfache Strukturen sind fehlerhaft, Satzgrenzen bleiben oft unklar."],
+   ["Grammatische Strukturen sind kaum vorhanden; der Satzbau verhindert die Verst\u00e4ndlichkeit."]]}
+];
+const KRIT = Object.fromEntries(KRITERIEN.map(k=>[k.id,k]));
+
+/* ---------- Zustand ---------- */
+const DEF_SCHLUESSEL = [92,81,67,50,30];  /* Untergrenzen fuer Note 1..5 */
+let uid = Date.now();
+const nid = () => "s"+(++uid);
+
+function leerState(){
+  return {
+    meta:{lehrkraft:"",schule:"",kurs:"",klausur:"",datum:"",fach:"Englisch"},
+    aktiv:{outline:true,analysis:true,comment:true,blog:false},
+    blockW:{inhalt:50,sprache:50},
+    kritW:{},
+    schluessel:[...DEF_SCHLUESSEL],
+    schueler:[],
+    aktuell:null,
+    zeigePunkte:true
+  };
+}
+function beispiele(){
+  const s = leerState();
+  s.meta = {lehrkraft:"",schule:"",kurs:"10b",klausur:"2. Klassenarbeit",datum:"",fach:"Englisch"};
+  const mk = (v,n,b)=>({id:nid(),vorname:v,nachname:n,beispiel:true,lrs:false,form:"",w:b});
+  const E = (pts,texte,bem)=>({pts,texte,bem:bem||""});
+  const a = mk("Mara","Beispiel",{
+    outline:E(9,[0,0]), analysis:E(8,[1,0,1],"Die Deutung der Metaphorik gelingt \u00fcberzeugend."),
+    comment:E(10,[0,0]), ausdruck:E(9,[0]), lexik:E(8,[1]), grammatik:E(9,[0])});
+  const b = mk("Jonas","Beispiel",{
+    outline:E(6,[2,2]), analysis:E(4,[3,3,2],"Stilmittel werden benannt, aber nicht gedeutet."),
+    comment:E(5,[2,2]), ausdruck:E(6,[2]), lexik:E(4,[3]), grammatik:E(5,[2])});
+  s.schueler=[a,b]; s.aktuell=a.id;
+  return s;
+}
+let state = leerState();
+
+/* ---------- Hilfsfunktionen ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TRASH = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+
+  '<path d="M4 6.5h16M9.5 6.5V4.8a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v1.7"/>'+
+  '<path d="M6.3 6.5l.8 12.1a1.6 1.6 0 0 0 1.6 1.5h6.6a1.6 1.6 0 0 0 1.6-1.5l.8-12.1"/>'+
+  '<path d="M10.2 10.3v6.4M13.8 10.3v6.4"/></svg>';
+const aktiveKrit = block => KRITERIEN.filter(k=>k.block===block && (!k.optional || state.aktiv[k.id]));
+const name = s => (s.vorname+" "+s.nachname).trim() || "Ohne Namen";
+
+/* Notenschutz LRS nimmt allein Lexik und Orthografie aus der Wertung */
+const LRS_AUS = "lexik";
+const gewertet = (s,k) => !(s.lrs && k.id===LRS_AUS);
+const bandVon = p => (p===0 ? 5 : BANDS.findIndex(b=>b.includes(p)));
+
+/* Eintrag holen und aus dem alten Format {band,pts,sel} ueberfuehren */
+function eintrag(s,k){
+  let e = s.w[k.id];
+  if(!e){ e = s.w[k.id] = {pts:null,texte:k.aspekte.map(()=>null),bem:""}; return e; }
+  if(!Array.isArray(e.texte)){
+    const b = (typeof e.band==="number") ? e.band : null;
+    const sel = Array.isArray(e.sel) ? e.sel : k.aspekte.map((_,i)=>i);
+    e.texte = k.aspekte.map((_,i)=> (b!==null && sel.includes(i)) ? b : null);
+    delete e.band; delete e.sel;
+  }
+  while(e.texte.length < k.aspekte.length) e.texte.push(null);
+  if(e.pts===undefined) e.pts=null;
+  if(e.bem===undefined) e.bem="";
+  return e;
+}
+
+function gewicht(k){
+  const w = state.kritW[k.id];
+  if(typeof w === "number") return w;
+  const n = aktiveKrit(k.block).length;
+  return n ? Math.round(1000/n)/10 : 0;
+}
+function blockSumme(block){
+  return Math.round(aktiveKrit(block).reduce((s,k)=>s+gewicht(k),0)*10)/10;
+}
+function balanciere(){
+  for(const block of ["inhalt","sprache"]){
+    const ks = aktiveKrit(block);
+    if(!ks.length) continue;
+    const je = Math.floor(1000/ks.length)/10;
+    ks.forEach((k,i)=>{ state.kritW[k.id] = i===ks.length-1 ? Math.round((100-je*(ks.length-1))*10)/10 : je; });
+  }
+}
+
+/* Ergebnis eines Schuelers */
+function rechne(s){
+  const r = {inhalt:null,sprache:null,gesamt:null,note:null,pktI:0,maxI:0,pktS:0,maxS:0,fehlt:[]};
+  for(const block of ["inhalt","sprache"]){
+    const ks = aktiveKrit(block).filter(k=>gewertet(s,k));
+    let wSum=0, gew=0, pkt=0;
+    for(const k of ks){
+      const e = eintrag(s,k);
+      if(e.pts===null){ r.fehlt.push(k.titel); continue; }
+      const w = gewicht(k);
+      wSum += w; gew += w*(e.pts/10); pkt += e.pts;
+    }
+    if(block==="inhalt"){ r.pktI=pkt; r.maxI=ks.length*10; }
+    else { r.pktS=pkt; r.maxS=ks.length*10; }
+    if(wSum>0) r[block] = gew/wSum*100;
+  }
+  if(r.fehlt.length) return r;
+  {
+    const wI=Number(state.blockW.inhalt)||0, wS=Number(state.blockW.sprache)||0;
+    if(r.inhalt!==null && r.sprache!==null && wI+wS>0) r.gesamt = (wI*r.inhalt + wS*r.sprache)/(wI+wS);
+    else r.gesamt = r.inhalt ?? r.sprache;
+  }
+  if(r.gesamt!==null){
+    const g = r.gesamt; const sch = state.schluessel;
+    r.note = g>=sch[0]?1 : g>=sch[1]?2 : g>=sch[2]?3 : g>=sch[3]?4 : g>=sch[4]?5 : 6;
+  }
+  return r;
+}
+const notePill = n => n===null ? '<span class="pill p-open">offen</span>'
+  : '<span class="pill '+(n<=2?"p-ok":n<=4?"p-mid":"p-bad")+'">'+n+'</span>';
+
+/* ---------- Speichern ---------- */
+const KEY = "kg10-v1";
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  try{ window.claude?.hot?.snapshot(()=>state); }catch(e){}
+}
+function laden(obj){
+  if(!obj || typeof obj!=="object" || !Array.isArray(obj.schueler)) return false;
+  const d = leerState();
+  state = Object.assign(d, obj);
+  state.meta = Object.assign(d.meta, obj.meta||{});
+  state.aktiv = Object.assign({outline:true,analysis:true,comment:true,blog:false}, obj.aktiv||{});
+  state.blockW = Object.assign({inhalt:50,sprache:50}, obj.blockW||{});
+  state.kritW = obj.kritW||{};
+  state.schluessel = Array.isArray(obj.schluessel)&&obj.schluessel.length===5 ? obj.schluessel : [...DEF_SCHLUESSEL];
+  state.schueler = obj.schueler.map(s=>({id:s.id||nid(),vorname:s.vorname||"",nachname:s.nachname||"",
+    beispiel:!!s.beispiel,lrs:!!s.lrs,form:s.form||"",w:s.w||{}}));
+  if(!state.schueler.some(s=>s.id===state.aktuell)) state.aktuell = state.schueler[0]?.id ?? null;
+  return true;
+}
+
+/* ---------- Ansichten ---------- */
+function zeige(v){
+  document.querySelectorAll(".view").forEach(el=>el.classList.toggle("on", el.id==="v-"+v));
+  document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected", String(b.dataset.view===v)));
+  if(v==="kurs") malKurs();
+  if(v==="bewertung") malBewertung();
+  if(v==="gutachten") malGutachten();
+}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>zeige(b.dataset.view)));
+
+/* --- Einstellungen --- */
+function malEinstellungen(){
+  for(const k in state.meta){ const el=$("m-"+k); if(el) el.value=state.meta[k]; }
+  $("w-inhalt").value = state.blockW.inhalt;
+  $("w-sprache").value = state.blockW.sprache;
+
+  const tt = $("task-toggles"); tt.innerHTML="";
+  KRITERIEN.filter(k=>k.optional).forEach(k=>{
+    const l=document.createElement("label"); l.className="chk";
+    const i=document.createElement("input"); i.type="checkbox"; i.checked=!!state.aktiv[k.id];
+    i.addEventListener("change",()=>{ state.aktiv[k.id]=i.checked; balanciere(); save(); malEinstellungen(); });
+    l.append(i, document.createTextNode(k.titel)); tt.appendChild(l);
+  });
+
+  for(const block of ["inhalt","sprache"]){
+    const box=$("w-list-"+block); box.innerHTML="";
+    aktiveKrit(block).forEach(k=>{
+      const l=document.createElement("label"); l.className="f";
+      l.append(document.createTextNode(k.titel+" (%)"));
+      const i=document.createElement("input"); i.type="number"; i.min="0"; i.max="100"; i.step="0.5";
+      i.value=gewicht(k);
+      i.addEventListener("input",()=>{ state.kritW[k.id]=Number(i.value)||0; save(); malSummen(); });
+      l.appendChild(i); box.appendChild(l);
+    });
+  }
+  malSummen();
+
+  const sb=$("schluessel"); sb.innerHTML="";
+  [1,2,3,4,5].forEach((note,idx)=>{
+    const l=document.createElement("label"); l.className="f";
+    l.append(document.createTextNode("Note "+note+" ab \u2026 %"));
+    const i=document.createElement("input"); i.type="number"; i.min="0"; i.max="100";
+    i.value=state.schluessel[idx];
+    i.addEventListener("input",()=>{ state.schluessel[idx]=Number(i.value)||0; save(); });
+    l.appendChild(i); sb.appendChild(l);
+  });
+  const d=document.createElement("div"); d.className="f";
+  d.innerHTML='<span>Note 6</span><div style="padding:8px 2px;font-size:14px">darunter</div>';
+  sb.appendChild(d);
+}
+function malSummen(){
+  for(const block of ["inhalt","sprache"]){
+    const el=$("sum-"+block), v=blockSumme(block);
+    el.textContent = "Summe: "+v+" %";
+    el.className = "sum " + (Math.abs(v-100)<0.6 ? "ok" : "bad");
+  }
+}
+["lehrkraft","schule","kurs","klausur","datum","fach"].forEach(k=>{
+  $("m-"+k).addEventListener("input",e=>{ state.meta[k]=e.target.value; save(); });
+});
+["inhalt","sprache"].forEach(b=>{
+  $("w-"+b).addEventListener("input",e=>{ state.blockW[b]=Number(e.target.value)||0; save(); });
+});
+
+/* --- Kurs --- */
+function malKurs(){
+  const erg = state.schueler.map(s=>({s,r:rechne(s)}));
+  const fertig = erg.filter(x=>x.r.note!==null);
+  const schnitt = fertig.length ? (fertig.reduce((a,x)=>a+x.r.note,0)/fertig.length) : null;
+
+  $("kurs-tiles").innerHTML =
+    tile("Gutachten", state.schueler.length) +
+    tile("Vollst&auml;ndig", fertig.length) +
+    tile("Durchschnitt", schnitt===null?"\u2013":schnitt.toFixed(2)) +
+    tile("Bestanden", fertig.length? fertig.filter(x=>x.r.note<=4).length+"/"+fertig.length : "\u2013");
+
+  const tb = $("kurs-tabelle").querySelector("tbody");
+  tb.innerHTML = "";
+  const head = document.createElement("tr");
+  head.innerHTML = '<th>Name</th><th class="num">Inhalt</th><th class="num">Sprache</th><th class="num">Gesamt</th><th class="num">Note</th><th></th>';
+  tb.appendChild(head);
+  if(!state.schueler.length){
+    const tr=document.createElement("tr");
+    tr.innerHTML='<td colspan="6" style="color:var(--muted);padding:22px 10px">Noch niemand angelegt. Oben Vor- und Nachnamen eingeben und auf &bdquo;Anlegen&ldquo; klicken.</td>';
+    tb.appendChild(tr); 
+  }
+  erg.forEach(({s,r})=>{
+    const tr=document.createElement("tr");
+    const td1=document.createElement("td");
+    const btn=document.createElement("button"); btn.className="namebtn"; btn.textContent=name(s);
+    btn.addEventListener("click",()=>{ state.aktuell=s.id; save(); zeige("bewertung"); });
+    td1.appendChild(btn);
+    if(s.beispiel){ const t=document.createElement("span"); t.className="tag"; t.textContent="Beispiel";
+      t.style.marginLeft="7px"; td1.appendChild(t); }
+    if(s.lrs){ const t=document.createElement("span"); t.className="tag"; t.textContent="Notenschutz";
+      t.style.marginLeft="7px"; td1.appendChild(t); }
+    tr.appendChild(td1);
+    const cell = (txt)=>{ const td=document.createElement("td"); td.className="num"; td.textContent=txt; return td; };
+    tr.appendChild(cell(r.inhalt===null?"\u2013":r.pktI+"/"+r.maxI));
+    tr.appendChild(cell(r.sprache===null?"\u2013":r.pktS+"/"+r.maxS));
+    tr.appendChild(cell(r.gesamt===null?"\u2013":Math.round(r.gesamt)+" %"));
+    const tdn=document.createElement("td"); tdn.className="num"; tdn.innerHTML=notePill(r.note); tr.appendChild(tdn);
+    const tdx=document.createElement("td"); tdx.className="num";
+    const del=document.createElement("button"); del.className="btn danger"; del.style.padding="5px 9px";
+    del.style.fontSize="13px";
+    del.innerHTML = TRASH;
+    del.setAttribute("aria-label","Gutachten von "+esc(name(s))+" l\u00f6schen");
+    del.title="Gutachten l\u00f6schen";
+    let armed=false;
+    del.addEventListener("click",()=>{
+      if(!armed){ armed=true; del.innerHTML=TRASH+' <span style="vertical-align:1px">Wirklich?</span>';
+        setTimeout(()=>{armed=false;del.innerHTML=TRASH;},3000); return; }
+      state.schueler = state.schueler.filter(x=>x.id!==s.id);
+      if(state.aktuell===s.id) state.aktuell = state.schueler[0]?.id ?? null;
+      save(); malKurs();
+    });
+    tdx.appendChild(del); tr.appendChild(tdx);
+    tb.appendChild(tr);
+  });
+
+  const zahl=[0,0,0,0,0,0];
+  fertig.forEach(x=>zahl[x.r.note-1]++);
+  const max = Math.max(1,...zahl);
+  $("chart").innerHTML = zahl.map(n=>
+    '<div class="bar-wrap"><div class="bar" style="height:'+(n/max*100)+'%"><span class="n">'+n+'</span></div></div>').join("");
+  const lab=["sehr gut","gut","befriedigend","ausreichend","mangelhaft","ungen&uuml;gend"];
+  $("chart-x").innerHTML = zahl.map((n,i)=>'<span>'+(i+1)+'<small>'+lab[i]+'</small></span>').join("");
+}
+const tile = (k,v)=>'<div class="tile"><div class="k">'+k+'</div><div class="v">'+v+'</div></div>';
+
+$("btn-anlegen").addEventListener("click",()=>{
+  const v=$("neu-vorname").value.trim(), n=$("neu-nachname").value.trim();
+  if(!v && !n) return;
+  const s={id:nid(),vorname:v,nachname:n,beispiel:false,lrs:false,form:"",w:{}};
+  state.schueler.push(s); state.aktuell=s.id;
+  $("neu-vorname").value=""; $("neu-nachname").value=""; $("neu-vorname").focus();
+  save(); malKurs();
+});
+$("neu-nachname").addEventListener("keydown",e=>{ if(e.key==="Enter") $("btn-anlegen").click(); });
+
+/* --- Bewertung --- */
+function aktuellerSchueler(){ return state.schueler.find(s=>s.id===state.aktuell) || null; }
+
+function malBewertung(){
+  const sel=$("sel-schueler"); sel.innerHTML="";
+  state.schueler.forEach(s=>{
+    const o=document.createElement("option"); o.value=s.id; o.textContent=name(s);
+    if(s.id===state.aktuell) o.selected=true; sel.appendChild(o);
+  });
+  const s = aktuellerSchueler();
+  const body=$("bewertung-body"); body.innerHTML="";
+  $("chk-lrs").checked = s ? s.lrs : false;
+  $("chk-lrs").disabled = !s;
+  if(!s){
+    body.innerHTML='<div class="empty">Noch kein Gutachten angelegt. Legen Sie im Bereich <b>Kurs</b> eine Sch&uuml;lerin oder einen Sch&uuml;ler an.</div>';
+    return;
+  }
+  for(const block of ["inhalt","sprache"]){
+    const h=document.createElement("h2"); h.className="blockhead";
+    h.textContent = block==="inhalt" ? "Inhalt und Textaufbau" : "Sprache";
+    body.appendChild(h);
+    aktiveKrit(block).forEach(k=>body.appendChild(kritKarte(s,k)));
+  }
+  const h=document.createElement("h2"); h.className="blockhead"; h.textContent="\u00c4u\u00dfere Form";
+  body.appendChild(h);
+  const box=document.createElement("div"); box.className="krit";
+  const bem=document.createElement("div"); bem.className="bem";
+  const lab=document.createElement("label"); lab.textContent="Bemerkung zur \u00e4u\u00dferen Form (flie\u00dft nicht in die Punkte ein)";
+  const ta=document.createElement("textarea"); ta.value=s.form||"";
+  ta.placeholder="z.B. Rand eingehalten, Schriftbild gut lesbar, Korrekturen sauber ausgef\u00fchrt.";
+  ta.addEventListener("input",()=>{ s.form=ta.value; save(); });
+  bem.append(lab,ta); box.appendChild(bem); body.appendChild(box);
+}
+
+function kritKarte(s,k){
+  const e = eintrag(s,k);
+  const aus = !gewertet(s,k);
+  const card=document.createElement("div"); card.className="krit"+(aus?" off":"");
+  const neuZeichnen = ()=>{ const y=window.scrollY; malBewertung(); window.scrollTo(0,y); };
+
+  const head=document.createElement("header");
+  const h3=document.createElement("h3"); h3.textContent=k.titel;
+  const meta=document.createElement("div"); meta.className="meta";
+  if(aus){
+    const t=document.createElement("span"); t.className="tag";
+    t.textContent="Notenschutz \u2013 nicht gewertet"; meta.appendChild(t);
+  }else{
+    const gw=document.createElement("span"); gw.textContent="Gewichtung "+gewicht(k)+" %";
+    meta.appendChild(gw);
+  }
+  const pb = e.pts===null ? null : bandVon(e.pts);
+  const abweichend = pb!==null && e.texte.some(b=>b!==null && b!==pb);
+  if(abweichend){
+    const t=document.createElement("span"); t.className="tag";
+    t.textContent="Formulierung angepasst"; meta.appendChild(t);
+  }
+  const pt=document.createElement("span");
+  pt.innerHTML = e.pts===null ? '<span class="pill p-open">offen</span>'
+      : '<span class="pill" style="color:var(--accent);border-color:var(--accent);background:var(--accent-soft)">'+e.pts+' / 10</span>';
+  meta.appendChild(pt);
+  head.append(h3,meta); card.appendChild(head);
+
+  BANDS.forEach((pts,bi)=>{
+    const row=document.createElement("div");
+    row.className="band" + (pb===bi ? " sel" : "");
+    const left=document.createElement("div");
+    k.aspekte.forEach((asp,ai)=>{
+      const an = e.texte[ai]===bi;
+      const l=document.createElement("label"); l.className="asp"+(an?" on":"");
+      const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=an;
+      cb.title = an ? "Formulierung abw\u00e4hlen" : "Diese Formulierung f\u00fcr \u201e"+asp+"\u201c verwenden";
+      cb.addEventListener("change",()=>{ e.texte[ai] = an ? null : bi; save(); neuZeichnen(); });
+      const txt=document.createElement("span");
+      txt.innerHTML = (k.aspekte.length>1 ? "<b>"+esc(asp)+":</b> " : "") + esc(k.t[bi][ai]);
+      l.append(cb,txt); left.appendChild(l);
+    });
+    const right=document.createElement("div"); right.className="pts";
+    pts.forEach(p=>{
+      const b=document.createElement("button"); b.className="pt"; b.textContent=p;
+      b.setAttribute("aria-pressed", String(e.pts===p));
+      b.title = p+" Punkte vergeben";
+      b.addEventListener("click",()=>{
+        e.pts = (e.pts===p) ? null : p;
+        /* Beim ersten Punkteklick die Formulierungen derselben Stufe vorbelegen */
+        if(e.pts!==null && e.texte.every(x=>x===null)) e.texte = k.aspekte.map(()=>bi);
+        save(); neuZeichnen();
+      });
+      right.appendChild(b);
+    });
+    row.append(left,right); card.appendChild(row);
+  });
+
+  if(e.pts!==null && e.texte.every(x=>x===null)){
+    const w=document.createElement("div"); w.className="warn";
+    w.textContent="Kein Textbaustein ausgew\u00e4hlt \u2013 im Gutachten erscheint zu diesem Kriterium nur die Bemerkung.";
+    card.appendChild(w);
+  }
+
+  const bem=document.createElement("div"); bem.className="bem";
+  const lab=document.createElement("label"); lab.textContent="Individuelle Bemerkung";
+  const ta=document.createElement("textarea"); ta.value=e.bem||"";
+  ta.placeholder="Erg\u00e4nzung in eigenen Worten, erscheint im Gutachten unter den Textbausteinen.";
+  ta.addEventListener("input",()=>{ e.bem=ta.value; save(); });
+  bem.append(lab,ta); card.appendChild(bem);
+  return card;
+}
+
+$("sel-schueler").addEventListener("change",e=>{ state.aktuell=e.target.value; save(); malBewertung(); });
+$("chk-lrs").addEventListener("change",e=>{
+  const s=aktuellerSchueler(); if(!s) return; s.lrs=e.target.checked; save(); malBewertung();
+});
+function schritt(d){
+  const i=state.schueler.findIndex(s=>s.id===state.aktuell);
+  if(i<0) return;
+  const j=(i+d+state.schueler.length)%state.schueler.length;
+  state.aktuell=state.schueler[j].id; save(); malBewertung(); window.scrollTo(0,0);
+}
+$("btn-prev").addEventListener("click",()=>schritt(-1));
+$("btn-next").addEventListener("click",()=>schritt(1));
+
+/* --- Gutachten --- */
+function malGutachten(){
+  const sel=$("sel-doc"); const cur=sel.value;
+  sel.innerHTML='<option value="__all__">Alle vollst&auml;ndigen Gutachten</option>';
+  state.schueler.forEach(s=>{
+    const o=document.createElement("option"); o.value=s.id; o.textContent=name(s); sel.appendChild(o);
+  });
+  sel.value = [...sel.options].some(o=>o.value===cur) ? cur : "__all__";
+  $("chk-punkte").checked = state.zeigePunkte;
+
+  const body=$("doc-body"); body.innerHTML="";
+  let liste;
+  if(sel.value==="__all__") liste = state.schueler.filter(s=>rechne(s).note!==null);
+  else liste = state.schueler.filter(s=>s.id===sel.value);
+  if(!liste.length){
+    body.innerHTML='<div class="empty noprint">Kein vollst&auml;ndiges Gutachten vorhanden. Es fehlen noch Punktzahlen.</div>';
+    return;
+  }
+  liste.forEach(s=>body.appendChild(docFor(s)));
+}
+
+function docFor(s){
+  const r = rechne(s);
+  const m = state.meta;
+  const d = document.createElement("article"); d.className="doc";
+  const kopfTeile = [m.schule, m.kurs && ("Klasse/Kurs "+m.kurs), m.fach, m.klausur,
+    m.datum ? new Date(m.datum+"T00:00:00").toLocaleDateString("de-DE") : ""].filter(Boolean);
+
+  let html = "<h2>Gutachten zur Klassenarbeit</h2>";
+  html += '<div class="kopf">'+esc(kopfTeile.join(" \u00b7 "))+"</div>";
+  html += "<p><b>"+esc(name(s))+"</b>"+(s.lrs?' <span class="anm">(Notenschutz LRS: Lexik und Orthografie werden nicht bewertet)</span>':"")+"</p>";
+
+  for(const block of ["inhalt","sprache"]){
+    const ks=aktiveKrit(block).filter(k=>gewertet(s,k));
+    if(!ks.length) continue;
+    html += "<h3>"+(block==="inhalt"?"Inhalt und Textaufbau":"Sprache")+"</h3>";
+    ks.forEach(k=>{
+      const e=eintrag(s,k); if(e.pts===null) return;
+      html += "<h4>"+esc(k.titel)+(state.zeigePunkte?' <span class="pkt">\u2013 '+e.pts+" von 10 Punkten</span>":"")+"</h4>";
+      const saetze = e.texte.map((b,i)=> b===null ? null : k.t[b][i]).filter(Boolean);
+      if(saetze.length) html += "<p>"+esc(saetze.join(" "))+"</p>";
+      if(e.bem && e.bem.trim()) html += '<p class="anm">'+esc(e.bem.trim())+"</p>";
+    });
+  }
+  if(s.form && s.form.trim()){
+    html += "<h3>\u00c4u\u00dfere Form</h3><p>"+esc(s.form.trim())+"</p>";
+  }
+
+  html += '<div class="erg"><h3 style="border:none;margin:0 0 8px">Ergebnis</h3><table><tbody>';
+  html += zeile("Inhalt und Textaufbau", r.pktI+" von "+r.maxI+" Punkten", Math.round(r.inhalt)+" %");
+  html += zeile("Sprache"+(s.lrs?" (ohne Lexik und Orthografie)":""),
+                r.pktS+" von "+r.maxS+" Punkten", Math.round(r.sprache)+" %");
+  html += zeile("Gewichtung Inhalt : Sprache", state.blockW.inhalt+" : "+state.blockW.sprache, "");
+  html += '<tr><td style="font-weight:600;border-top:2px solid var(--line)">Gesamtergebnis</td>'+
+          '<td class="num" style="border-top:2px solid var(--line)">'+Math.round(r.gesamt)+' %</td>'+
+          '<td class="num" style="font-weight:700;font-size:17px;border-top:2px solid var(--line)">Note '+r.note+'</td></tr>';
+  html += "</tbody></table></div>";
+  html += '<div class="unterschrift">'+esc(m.lehrkraft||"")+(m.lehrkraft?" \u00b7 ":"")+
+          "Datum, Unterschrift: ______________________________</div>";
+  d.innerHTML = html;
+  return d;
+}
+const zeile = (a,b,c)=>"<tr><td>"+esc(a)+'</td><td class="num">'+esc(b)+'</td><td class="num">'+esc(c)+"</td></tr>";
+
+$("sel-doc").addEventListener("change",malGutachten);
+$("chk-punkte").addEventListener("change",e=>{ state.zeigePunkte=e.target.checked; save(); malGutachten(); });
+
+/* --- Sichern --- */
+function dateiname(){
+  const t=[state.meta.fach||"Englisch", state.meta.kurs, state.meta.klausur].filter(Boolean).join("_");
+  return (t||"Klausurgutachten").replace(/[^\wÄÖÜäöüß .-]/g,"_")+"_"+new Date().toISOString().slice(0,10)+".json";
+}
+/* In der Artifact-Vorschau sind Downloads und window.print gesperrt, auf einer
+   normalen Website (z.B. GitHub Pages) nicht. Danach richtet sich beides. */
+const imArtifact = typeof window.claude === "object" && window.claude !== null;
+
+$("btn-export").addEventListener("click", async ()=>{
+  const msg=$("save-msg"); msg.textContent="";
+  const data = JSON.stringify(state,null,2);
+  const fn = dateiname();
+  if(imArtifact){
+    try{
+      const dl = await window.claude?.use?.("downloads");
+      if(dl){ await dl.save({filename:fn, data}); msg.textContent="Gespeichert."; return; }
+    }catch(err){ msg.textContent="Speichern abgebrochen."; return; }
+    $("import-text").value = data;
+    msg.textContent="Download hier nicht m\u00f6glich \u2013 Inhalt steht unten im Feld, bitte kopieren und sichern.";
+    return;
+  }
+  try{
+    const url = URL.createObjectURL(new Blob([data],{type:"application/json"}));
+    const a = document.createElement("a"); a.href=url; a.download=fn;
+    document.body.appendChild(a); a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); },1000);
+    msg.textContent="Gespeichert als "+fn;
+  }catch(e){
+    $("import-text").value = data;
+    msg.textContent="Download nicht m\u00f6glich \u2013 Inhalt steht unten im Feld, bitte kopieren und sichern.";
+  }
+});
+$("btn-copy").addEventListener("click", async ()=>{
+  const msg=$("save-msg");
+  try{ await navigator.clipboard.writeText(JSON.stringify(state,null,2)); msg.textContent="In die Zwischenablage kopiert."; }
+  catch(e){ $("import-text").value = JSON.stringify(state,null,2); msg.textContent="Kopieren nicht erlaubt \u2013 Inhalt steht unten im Feld."; }
+});
+function importiere(txt){
+  const msg=$("import-msg");
+  try{
+    const obj=JSON.parse(txt);
+    if(!laden(obj)) throw new Error("Format");
+    save(); malEinstellungen(); malKurs(); malBewertung(); malGutachten();
+    msg.textContent="Sicherung geladen: "+state.schueler.length+" Gutachten."; 
+  }catch(e){ msg.textContent="Das ist keine g\u00fcltige Sicherungsdatei dieses Werkzeugs."; }
+}
+$("btn-import").addEventListener("click",()=>importiere($("import-text").value));
+$("file-import").addEventListener("change",e=>{
+  const f=e.target.files?.[0]; if(!f) return;
+  const fr=new FileReader(); fr.onload=()=>importiere(String(fr.result)); fr.readAsText(f);
+});
+let resetArmed=false;
+$("btn-reset").addEventListener("click",()=>{
+  const b=$("btn-reset");
+  if(!resetArmed){ resetArmed=true; b.textContent="Wirklich l\u00f6schen?";
+    setTimeout(()=>{resetArmed=false;b.textContent="Sch\u00fclerdaten l\u00f6schen";},3500); return; }
+  state.schueler=[]; state.aktuell=null; resetArmed=false; b.textContent="Sch\u00fclerdaten l\u00f6schen";
+  save(); malKurs(); malBewertung(); malGutachten();
+});
+
+/* ---------- Start ---------- */
+$("btn-print").addEventListener("click",()=>{ try{ window.print(); }catch(e){} });
+
+function start(hot){
+  if(!imArtifact) $("btn-print").hidden = false;
+  let ok=false;
+  if(hot && hot.schueler) ok = laden(hot);
+  if(!ok){ try{ const raw=localStorage.getItem(KEY); if(raw) ok=laden(JSON.parse(raw)); }catch(e){} }
+  if(!ok){ state = beispiele(); balanciere(); }
+  if(!Object.keys(state.kritW).length) balanciere();
+  malEinstellungen(); malKurs(); malBewertung(); malGutachten();
+}
+if(window.claude?.hot?.ready) window.claude.hot.ready(start);
+else start(window.claude?.hot?.data ?? null);
+</script>
+</body>
+</html>
