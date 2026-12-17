@@ -15,7 +15,7 @@ ohne Server, ohne Installation.
 - **Gutachten ausgeben:** fertiger Fließtext mit Punkten, Blocksummen und Note,
   einzeln oder für den ganzen Kurs, druckfertig
 - **Kursübersicht:** Punkte, Noten, Durchschnitt, Bestehensquote und Notenverteilung
-- **Notenschlüssel:** frei einstellbar, voreingestellt 92 / 81 / 67 / 50 / 30 %
+- **Notenschlüssel:** frei einstellbar, voreingestellt 95 / 80 / 60 / 40 / 20 %
 
 Das Bewertungsraster folgt dem Aufbau der Abiturkriterien (Aufgabenerfüllung,
 Deutung unter Berücksichtigung der Gestaltungsmittel, Textbezug und Belege,
@@ -26,6 +26,10 @@ Die sechs Bewertungsstufen entsprechen den Notenpunktbereichen der Abiturprüfun
 
 Alle Eingaben bleiben im Browser der jeweiligen Lehrkraft. Es werden keine
 Daten an einen Server übertragen und nichts wird zentral gespeichert.
+
+Die Seite baut überhaupt keine Verbindung zu Dritten auf: Schriftarten sind
+in die Datei eingebettet, es werden keine externen Skripte, Analysedienste
+oder Web-Fonts nachgeladen.
 
 Sicherungsdateien (`.json`) enthalten **Klarnamen und Bewertungen** im Klartext.
 Sie gehören auf einen dienstlich zulässigen Datenträger und sind zu löschen,
