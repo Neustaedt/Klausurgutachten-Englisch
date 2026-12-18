@@ -6,8 +6,13 @@ ohne Server, ohne Installation.
 
 ## Was es kann
 
-- **Klausur anlegen:** Lehrkraft, Schule, Klasse, Bezeichnung, Datum
-- **Aufgaben wählen:** Outline, Analysis, Comment, Blog Post – einzeln zu- und abschaltbar
+- **Art der Leistung wählen:** schriftliche Klausur oder mündliche Klassenarbeit.
+  Beide haben ihr eigenes Raster; Bewertungen bleiben beim Umschalten erhalten.
+- **Leistung anlegen:** Lehrkraft, Schule, Klasse, Bezeichnung, Datum
+- **Aufgaben wählen** (schriftlich): Outline, Analysis, Comment, Blog Post – einzeln
+  zu- und abschaltbar; die Aufgabennummern passen sich an
+- **Mündliche Klassenarbeit:** Interaktion, Inhalt und Kohärenz, Spektrum sprachlicher
+  Mittel sowie Aussprache, Intonation und Flüssigkeit zu je 10 Punkten (40 Punkte gesamt)
 - **Gewichtung anpassen:** Verhältnis Inhalt : Sprache sowie die Anteile innerhalb beider Blöcke
 - **Bewerten über Textbausteine:** je Kriterium sechs Stufen mit vorformulierten
   Deskriptoren; Punkte und Formulierungen sind unabhängig voneinander wählbar
