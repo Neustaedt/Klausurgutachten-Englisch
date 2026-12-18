@@ -183,6 +183,16 @@
            text-align:center;font-size:13px;font-weight:600}
   .chart-x span small{display:block;font-weight:400;color:var(--muted);font-size:11px}
   .tag{font-size:11px;background:var(--surface-2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--muted)}
+  .kb{display:grid;grid-template-columns:minmax(150px,1.2fr) 2fr auto;gap:14px;align-items:center;
+      padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .kb:last-child{border-bottom:none}
+  .kb .track{background:var(--surface-2);border-radius:999px;height:10px;overflow:hidden}
+  .kb .fill{background:var(--accent);height:100%;border-radius:999px}
+  .kb.schwach .fill{background:var(--bad)}
+  .kb .val{font-variant-numeric:tabular-nums;font-weight:600;min-width:92px;text-align:right}
+  .kb .anz{color:var(--muted);font-weight:400;font-size:12.5px}
+  @media (max-width:560px){.kb{grid-template-columns:1fr auto;gap:6px 10px}
+    .kb .track{grid-column:1/-1}}
 </style>
 <section class="view" id="v-kurs" role="tabpanel">
   <div class="tiles" id="kurs-tiles"></div>
@@ -198,6 +208,15 @@
     </div>
     <div class="scroll"><table id="kurs-tabelle"><tbody></tbody></table></div>
     <p class="hint" style="margin:14px 0 0">Auf den Namen klicken, um das Gutachten zu bearbeiten. Eine Note erscheint erst, wenn alle gewerteten Kriterien eine Punktzahl haben.</p>
+    <details style="margin-top:16px">
+      <summary style="cursor:pointer;font-size:13px;color:var(--muted)">Ganze Namensliste auf einmal einf&uuml;gen</summary>
+      <p class="hint" style="margin:10px 0 8px">Ein Name je Zeile. Beide Schreibweisen werden erkannt: &bdquo;Mustermann, Max&ldquo; und &bdquo;Max Mustermann&ldquo;. Bereits angelegte Namen werden &uuml;bersprungen.</p>
+      <textarea id="liste-text" placeholder="Mustermann, Max&#10;Beispiel, Mara&#10;Jonas Schmidt" style="width:100%;min-height:110px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 11px;resize:vertical;font-size:13.5px"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="btn-liste">Alle anlegen</button>
+        <span id="liste-msg" style="font-size:13px;color:var(--muted)"></span>
+      </div>
+    </details>
   </div>
 
   <div class="card">
@@ -205,6 +224,12 @@
     <p class="hint">Z&auml;hlt nur vollst&auml;ndig bewertete Gutachten.</p>
     <div class="chart" id="chart"></div>
     <div class="chart-x" id="chart-x"></div>
+  </div>
+
+  <div class="card">
+    <h2>Auswertung je Kriterium</h2>
+    <p class="hint">Durchschnittliche Punktzahl des Kurses je Kriterium. Z&auml;hlt nur bewertete Gutachten.</p>
+    <div id="krit-auswertung"></div>
   </div>
 </section>
 
@@ -248,7 +273,23 @@
       <select id="sel-schueler"></select></label>
     <button class="btn ghost" id="btn-prev">&larr; Vorherige</button>
     <button class="btn ghost" id="btn-next">N&auml;chste &rarr;</button>
-    <label class="chk" style="margin-left:auto"><input type="checkbox" id="chk-lrs">
+  </div>
+  <div class="pick" style="margin-top:-6px">
+    <label class="f" style="flex-direction:row;align-items:center;gap:8px">Anrede
+      <select id="sel-anrede">
+        <option value="">neutral (Vorname)</option>
+        <option value="w">sie</option>
+        <option value="m">er</option>
+      </select></label>
+    <label class="f" style="flex-direction:row;align-items:center;gap:8px">Teilnahme
+      <select id="sel-status">
+        <option value="">hat teilgenommen</option>
+        <option value="e">fehlt entschuldigt</option>
+        <option value="u">fehlt unentschuldigt</option>
+      </select></label>
+    <label class="chk" id="box-sechs" hidden><input type="checkbox" id="chk-sechs">
+      als ungen&uuml;gend werten (Note 6)</label>
+    <label class="chk" id="box-lrs" style="margin-left:auto"><input type="checkbox" id="chk-lrs">
       Notenschutz LRS &ndash; Lexik und Orthografie nicht gewertet</label>
   </div>
   <p class="hint" style="margin:-8px 0 18px;color:var(--muted);font-size:13px">
@@ -287,7 +328,7 @@
     <p class="hint">Zum Drucken oder als PDF sichern: Strg&nbsp;+&nbsp;P (Mac: &#8984;&nbsp;+&nbsp;P). Jedes Gutachten beginnt auf einer neuen Seite.</p>
     <div class="row">
       <label class="f" style="flex-direction:row;align-items:center;gap:8px">Auswahl
-        <select id="sel-doc"><option value="__all__">Alle vollst&auml;ndigen Gutachten</option></select></label>
+        <select id="sel-doc"><option value="__all__">Alle Gutachten</option></select></label>
       <label class="chk"><input type="checkbox" id="chk-punkte" checked> Punkte je Kriterium ausweisen</label>
       <button class="btn" id="btn-print" hidden>Drucken</button>
     </div>
@@ -540,7 +581,7 @@ function leerState(){
 function beispiele(){
   const s = leerState();
   s.meta = {lehrkraft:"",schule:"",kurs:"10b",klausur:"2. Klassenarbeit",datum:"",fach:"Englisch"};
-  const mk = (v,n,b)=>({id:nid(),vorname:v,nachname:n,beispiel:true,lrs:false,form:"",w:b});
+  const mk = (v,n,b)=>Object.assign(neuerSchueler(v,n),{beispiel:true,w:b});
   const E = (pts,texte,bem)=>({pts,texte,bem:bem||""});
   const a = mk("Mara","Beispiel",{
     outline:E(9,[0,0]), analysis:E(8,[1,0,1],"Die Deutung der Metaphorik gelingt \u00fcberzeugend."),
@@ -553,6 +594,11 @@ function beispiele(){
 }
 let state = leerState();
 
+function neuerSchueler(v,n){
+  return {id:nid(),vorname:v||"",nachname:n||"",beispiel:false,lrs:false,
+          anrede:"",status:"",alsSechs:false,form:"",w:{}};
+}
+
 /* ---------- Hilfsfunktionen ---------- */
 const $ = id => document.getElementById(id);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -562,6 +608,11 @@ const TRASH = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+
   '<path d="M10.2 10.3v6.4M13.8 10.3v6.4"/></svg>';
 const aktiveKrit = block => KRITERIEN.filter(k=>k.block===block && (!k.optional || state.aktiv[k.id]));
 const name = s => (s.vorname+" "+s.nachname).trim() || "Ohne Namen";
+
+/* Anrede: "w" -> sie, "m" -> er, sonst der Vorname */
+const pronNom = s => s.anrede==="w" ? "sie" : s.anrede==="m" ? "er" : (s.vorname || name(s));
+const gross = t => t.charAt(0).toUpperCase()+t.slice(1);
+const STATUSTEXT = {e:"fehlt entschuldigt", u:"fehlt unentschuldigt"};
 
 const modus = () => MODI[state.modus] || MODI.schriftlich;
 const bloecke = () => modus().bloecke;
@@ -625,7 +676,11 @@ function balanciere(){
 
 /* Ergebnis eines Schuelers */
 function rechne(s){
-  const r = {b:{}, gesamt:null, note:null, pkt:0, max:0, fehlt:[]};
+  const r = {b:{}, gesamt:null, note:null, pkt:0, max:0, fehlt:[], abwesend:!!s.status};
+  if(s.status){
+    if(s.status==="u" && s.alsSechs) r.note = 6;
+    return r;
+  }
   for(const bl of bloecke()){
     const block = bl.id;
     const ks = aktiveKrit(block).filter(k=>gewertet(s,k));
@@ -686,7 +741,10 @@ function laden(obj){
   const sch = obj.schluessel;
   state.schluessel = (Array.isArray(sch) && sch.length===5) ? sch.slice() : [...DEF_SCHLUESSEL];
   state.schueler = obj.schueler.map(s=>({id:s.id||nid(),vorname:s.vorname||"",nachname:s.nachname||"",
-    beispiel:!!s.beispiel,lrs:!!s.lrs,form:s.form||"",w:s.w||{}}));
+    beispiel:!!s.beispiel,lrs:!!s.lrs,
+    anrede:(s.anrede==="w"||s.anrede==="m")?s.anrede:"",
+    status:(s.status==="e"||s.status==="u")?s.status:"",
+    alsSechs:!!s.alsSechs, form:s.form||"", w:s.w||{}}));
   if(!state.schueler.some(s=>s.id===state.aktuell)) state.aktuell = state.schueler[0]?.id ?? null;
   return true;
 }
@@ -812,10 +870,12 @@ function malKurs(){
   const fertig = erg.filter(x=>x.r.note!==null);
   const schnitt = fertig.length ? (fertig.reduce((a,x)=>a+x.r.note,0)/fertig.length) : null;
 
+  const fehlend = erg.filter(x=>x.s.status).length;
   $("kurs-tiles").innerHTML =
-    tile("Gutachten", state.schueler.length) +
-    tile("Vollst&auml;ndig", fertig.length) +
-    tile("Durchschnitt", schnitt===null?"\u2013":schnitt.toFixed(2)) +
+    tile("Sch\u00fcler", state.schueler.length) +
+    tile("Bewertet", fertig.length) +
+    (fehlend ? tile("Nicht geschrieben", fehlend) : "") +
+    tile("Durchschnitt", schnitt===null?"\u2013":schnitt.toFixed(2).replace(".",",")) +
     tile("Bestanden", fertig.length? fertig.filter(x=>x.r.note<=4).length+"/"+fertig.length : "\u2013");
 
   const tb = $("kurs-tabelle").querySelector("tbody");
@@ -841,6 +901,10 @@ function malKurs(){
       t.style.marginLeft="7px"; td1.appendChild(t); }
     if(s.lrs && !istMuendlich()){ const t=document.createElement("span"); t.className="tag";
       t.textContent="Notenschutz"; t.style.marginLeft="7px"; td1.appendChild(t); }
+    if(s.status){ const t=document.createElement("span"); t.className="tag";
+      t.style.cssText="margin-left:7px;color:var(--bad);border-color:var(--bad)";
+      t.textContent = STATUSTEXT[s.status] + (s.status==="u"&&s.alsSechs ? " \u00b7 Note 6" : "");
+      td1.appendChild(t); }
     tr.appendChild(td1);
     const cell = (txt)=>{ const td=document.createElement("td"); td.className="num"; td.textContent=txt; return td; };
     bs.forEach(bl=>{ const d=r.b[bl.id];
@@ -872,6 +936,51 @@ function malKurs(){
     '<div class="bar-wrap"><div class="bar" style="height:'+(n/max*100)+'%"><span class="n">'+n+'</span></div></div>').join("");
   const lab=["sehr gut","gut","befriedigend","ausreichend","mangelhaft","ungen&uuml;gend"];
   $("chart-x").innerHTML = zahl.map((n,i)=>'<span>'+(i+1)+'<small>'+lab[i]+'</small></span>').join("");
+
+  malKritAuswertung();
+}
+
+/* Durchschnittliche Punktzahl des Kurses je Kriterium */
+function malKritAuswertung(){
+  const box=$("krit-auswertung"); box.innerHTML="";
+  const zeilen=[];
+  for(const bl of bloecke()){
+    aktiveKrit(bl.id).forEach(k=>{
+      let sum=0,n=0;
+      state.schueler.forEach(s=>{
+        if(s.status) return;
+        if(!gewertet(s,k)) return;
+        const e=eintrag(s,k);
+        if(e.pts===null) return;
+        sum+=e.pts; n++;
+      });
+      zeilen.push({k:k, schnitt:(n?sum/n:null), n:n});
+    });
+  }
+  const bewertet = zeilen.filter(z=>z.schnitt!==null);
+  if(!bewertet.length){
+    box.innerHTML='<p class="hint" style="margin:0">Noch keine Bewertungen vorhanden.</p>';
+    return;
+  }
+  const tiefster = Math.min(...bewertet.map(z=>z.schnitt));
+  zeilen.forEach(z=>{
+    const row=document.createElement("div");
+    row.className="kb"+(z.schnitt!==null && z.schnitt===tiefster && bewertet.length>1 ? " schwach":"");
+    const nm=document.createElement("div"); nm.textContent=titelVon(z.k);
+    const tr=document.createElement("div"); tr.className="track";
+    const fi=document.createElement("div"); fi.className="fill";
+    fi.style.width=(z.schnitt===null?0:z.schnitt*10)+"%";
+    tr.appendChild(fi);
+    const va=document.createElement("div"); va.className="val";
+    va.innerHTML = z.schnitt===null
+      ? '<span class="anz">noch offen</span>'
+      : z.schnitt.toFixed(1).replace(".",",")+' / 10 <span class="anz">(n\u2009=\u2009'+z.n+')</span>';
+    row.append(nm,tr,va); box.appendChild(row);
+  });
+  const hw=document.createElement("p"); hw.className="hint";
+  hw.style.margin="12px 0 0";
+  hw.textContent="Das rot markierte Kriterium ist im Kursdurchschnitt am schw\u00e4chsten ausgefallen.";
+  if(bewertet.length>1) box.appendChild(hw);
 }
 const tile = (k,v)=>'<div class="tile"><div class="k">'+k+'</div><div class="v">'+v+'</div></div>';
 
@@ -885,6 +994,41 @@ $("btn-anlegen").addEventListener("click",()=>{
 });
 $("neu-nachname").addEventListener("keydown",e=>{ if(e.key==="Enter") $("btn-anlegen").click(); });
 
+/* Ganze Namensliste einfuegen */
+function nameAusZeile(z){
+  const t=z.replace(/\s+/g," ").trim();
+  if(!t) return null;
+  if(t.indexOf(",")>-1){
+    const [nach,vor]=t.split(",");
+    return {vorname:(vor||"").trim(), nachname:(nach||"").trim()};
+  }
+  const teile=t.split(" ");
+  if(teile.length===1) return {vorname:"", nachname:teile[0]};
+  return {vorname:teile[0], nachname:teile.slice(1).join(" ")};
+}
+$("btn-liste").addEventListener("click",()=>{
+  const msg=$("liste-msg");
+  const zeilen=$("liste-text").value.split(/\r?\n/);
+  const schon=new Set(state.schueler.map(x=>(x.vorname+"|"+x.nachname).toLowerCase()));
+  let neu=0, uebersprungen=0;
+  zeilen.forEach(z=>{
+    const n=nameAusZeile(z);
+    if(!n || (!n.vorname && !n.nachname)) return;
+    const key=(n.vorname+"|"+n.nachname).toLowerCase();
+    if(schon.has(key)){ uebersprungen++; return; }
+    schon.add(key);
+    state.schueler.push(neuerSchueler(n.vorname,n.nachname));
+    neu++;
+  });
+  if(!neu && !uebersprungen){ msg.style.color="var(--bad)"; msg.textContent="Keine Namen erkannt."; return; }
+  if(neu && !state.aktuell) state.aktuell=state.schueler[0].id;
+  save(); malKurs(); malBewertung(); malGutachten();
+  $("liste-text").value="";
+  msg.style.color="var(--good)";
+  msg.textContent=neu+(neu===1?" Name angelegt":" Namen angelegt")+
+    (uebersprungen?", "+uebersprungen+" bereits vorhanden":"")+".";
+});
+
 /* --- Bewertung --- */
 function aktuellerSchueler(){ return state.schueler.find(s=>s.id===state.aktuell) || null; }
 
@@ -896,12 +1040,26 @@ function malBewertung(){
   });
   const s = aktuellerSchueler();
   const body=$("bewertung-body"); body.innerHTML="";
-  const lrsBox = $("chk-lrs").closest("label");
-  if(lrsBox) lrsBox.hidden = istMuendlich();
+  $("box-lrs").hidden = istMuendlich();
   $("chk-lrs").checked = s ? s.lrs : false;
   $("chk-lrs").disabled = !s;
+  $("sel-anrede").value = s ? (s.anrede||"") : "";
+  $("sel-status").value = s ? (s.status||"") : "";
+  $("sel-anrede").disabled = !s;
+  $("sel-status").disabled = !s;
+  $("box-sechs").hidden = !(s && s.status==="u");
+  $("chk-sechs").checked = s ? !!s.alsSechs : false;
   if(!s){
     body.innerHTML='<div class="empty">Noch kein Gutachten angelegt. Legen Sie im Bereich <b>Kurs</b> eine Sch&uuml;lerin oder einen Sch&uuml;ler an.</div>';
+    return;
+  }
+  if(s.status){
+    const d=document.createElement("div"); d.className="empty";
+    d.innerHTML = "<b>"+esc(name(s))+"</b> ist als &bdquo;"+esc(STATUSTEXT[s.status])+"&ldquo; eingetragen."
+      + "<br>Es wird keine Leistung bewertet."
+      + (s.status==="u" && s.alsSechs ? " Im Gutachten erscheint die Note 6." : "")
+      + "<br><br>Zum Bewerten oben wieder auf &bdquo;hat teilgenommen&ldquo; stellen.";
+    body.appendChild(d);
     return;
   }
   const bs = bloecke();
@@ -1006,6 +1164,19 @@ $("sel-schueler").addEventListener("change",e=>{ state.aktuell=e.target.value; s
 $("chk-lrs").addEventListener("change",e=>{
   const s=aktuellerSchueler(); if(!s) return; s.lrs=e.target.checked; save(); malBewertung();
 });
+$("sel-anrede").addEventListener("change",e=>{
+  const s=aktuellerSchueler(); if(!s) return; s.anrede=e.target.value; save(); malGutachten();
+});
+$("sel-status").addEventListener("change",e=>{
+  const s=aktuellerSchueler(); if(!s) return;
+  s.status=e.target.value;
+  if(s.status!=="u") s.alsSechs=false;
+  save(); malBewertung(); malKurs(); malGutachten();
+});
+$("chk-sechs").addEventListener("change",e=>{
+  const s=aktuellerSchueler(); if(!s) return; s.alsSechs=e.target.checked;
+  save(); malBewertung(); malKurs(); malGutachten();
+});
 function schritt(d){
   const i=state.schueler.findIndex(s=>s.id===state.aktuell);
   if(i<0) return;
@@ -1018,7 +1189,7 @@ $("btn-next").addEventListener("click",()=>schritt(1));
 /* --- Gutachten --- */
 function malGutachten(){
   const sel=$("sel-doc"); const cur=sel.value;
-  sel.innerHTML='<option value="__all__">Alle vollst&auml;ndigen Gutachten</option>';
+  sel.innerHTML='<option value="__all__">Alle Gutachten</option>';
   state.schueler.forEach(s=>{
     const o=document.createElement("option"); o.value=s.id; o.textContent=name(s); sel.appendChild(o);
   });
@@ -1027,7 +1198,7 @@ function malGutachten(){
 
   const body=$("doc-body"); body.innerHTML="";
   let liste;
-  if(sel.value==="__all__") liste = state.schueler.filter(s=>rechne(s).note!==null);
+  if(sel.value==="__all__") liste = state.schueler.filter(s=>s.status || rechne(s).note!==null);
   else liste = state.schueler.filter(s=>s.id===sel.value);
   if(!liste.length){
     body.innerHTML='<div class="empty noprint">Kein vollst&auml;ndiges Gutachten vorhanden. Es fehlen noch Punktzahlen.</div>';
@@ -1048,6 +1219,21 @@ function docFor(s){
 
   let html = "<h2>"+esc(modus().doktitel)+"</h2>";
   html += '<div class="kopf">'+esc(kopfTeile.join(" \u00b7 "))+"</div>";
+
+  if(s.status){
+    html += "<p><b>"+esc(name(s))+"</b></p>";
+    html += "<p>"+esc(name(s))+" hat an dieser Leistungserhebung nicht teilgenommen \u2013 "
+         +  esc(s.status==="e" ? "das Fehlen ist entschuldigt" : "das Fehlen ist nicht entschuldigt")+".</p>";
+    html += s.alsSechs
+      ? "<p>Die Leistung wird mit der Note 6 (ungen\u00fcgend) bewertet.</p>"
+      : "<p>Eine Bewertung erfolgt daher nicht. \u00dcber einen Nachschreibtermin wird gesondert entschieden.</p>";
+    html += '<div class="unterschrift">'+esc(m.lehrkraft||"")+(m.lehrkraft?" \u00b7 ":"")+
+            "Datum, Unterschrift: ______________________________";
+    if(istMuendlich()) html += "<br><br>Unterschrift der Eltern: ______________________________";
+    html += "</div>";
+    d.innerHTML = html;
+    return d;
+  }
   html += "<p><b>"+esc(name(s))+"</b>"+(lrsAktiv?' <span class="anm">(Notenschutz LRS: Lexik und Orthografie werden nicht bewertet)</span>':"")+"</p>";
 
   for(const bl of bs){
@@ -1080,6 +1266,8 @@ function docFor(s){
           '<td class="num" style="border-top:2px solid var(--line)">'+pct(r.gesamt)+'</td>'+
           '<td class="num" style="font-weight:700;font-size:17px;border-top:2px solid var(--line)">Note '+r.note+'</td></tr>';
   html += "</tbody></table></div>";
+  html += "<p>"+esc(name(s))+" erreicht "+r.pkt+" von "+r.max+" Punkten und damit ein Gesamtergebnis von "
+       +  esc(pct(r.gesamt))+". "+esc(gross(pronNom(s)))+" erh\u00e4lt die Note "+r.note+".</p>";
   html += '<div class="unterschrift">'+esc(m.lehrkraft||"")+(m.lehrkraft?" \u00b7 ":"")+
           "Datum, Unterschrift: ______________________________";
   if(istMuendlich()) html += "<br><br>Unterschrift der Eltern: ______________________________";

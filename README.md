@@ -19,7 +19,13 @@ ohne Server, ohne Installation.
 - **Notenschutz LRS:** nimmt Lexik und Orthografie aus der Wertung
 - **Gutachten ausgeben:** fertiger Fließtext mit Punkten, Blocksummen und Note,
   einzeln oder für den ganzen Kurs, druckfertig
+- **Namensliste einfügen:** ganze Kursliste auf einmal anlegen, „Nachname, Vorname"
+  und „Vorname Nachname" werden erkannt
+- **Anrede je Schüler:** sie, er oder neutral (Vorname) für die Gutachtentexte
+- **Teilnahme:** „fehlt entschuldigt" oder „fehlt unentschuldigt“; unentschuldigtes
+  Fehlen kann auf Wunsch mit der Note 6 gewertet werden
 - **Kursübersicht:** Punkte, Noten, Durchschnitt, Bestehensquote und Notenverteilung
+- **Auswertung je Kriterium:** Kursdurchschnitt pro Kriterium, schwächstes hervorgehoben
 - **Notenschlüssel:** frei einstellbar, voreingestellt 95 / 80 / 60 / 40 / 20 %
 
 Das Bewertungsraster folgt dem Aufbau der Abiturkriterien (Aufgabenerfüllung,
